@@ -1,0 +1,26 @@
+{
+  "name": "Fer Tech Simulator 3D",
+  "short_name": "FerTech3D",
+  "description": "Simulator Warna Rumah & Ruangan Isometrik 3D dengan palet 36 warna.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#162831",
+  "theme_color": "#1e3a47",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
