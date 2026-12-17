@@ -1033,25 +1033,20 @@
       addBox(g, 5.88, 0.14, 0.34, 0, 3.38, -2.75, moldingMat);
 
       if (type === 'netral') {
-        // Karpet rajut berlapis lembut
         const rug = new THREE.Group();
         addRound(rug, 3.7, 0.04, 2.8, 0.12, 0.35, 0.135, 0.35, std(0xd8cebe, 0.96, 0, { bumpMap: fabricBump, bumpScale: 0.02 }));
         addRound(rug, 3.35, 0.045, 2.45, 0.1, 0.35, 0.14, 0.35, std(0xf2ece2, 0.96, 0, { bumpMap: fabricBump, bumpScale: 0.02 }));
         g.add(rug);
 
-        // Sofa modern realistis dengan dudukan terpisah & sandaran empuk
         const sofa = new THREE.Group();
         addBox(sofa, 2.68, 0.14, 1.02, 0.35, 0.26, -1.7, std(0x6e5239, 0.65, 0, { bumpMap: woodBump, bumpScale: 0.025 }));
-        // 3 bantalan duduk empuk
         addRound(sofa, 0.78, 0.24, 0.92, 0.08, -0.45, 0.44, -1.66, mats.trim);
         addRound(sofa, 0.78, 0.24, 0.92, 0.08, 0.35, 0.44, -1.66, mats.trim);
         addRound(sofa, 0.78, 0.24, 0.92, 0.08, 1.15, 0.44, -1.66, mats.trim);
-        // Sandaran punggung + lengan sofa bulat
         addRound(sofa, 2.62, 0.58, 0.28, 0.1, 0.35, 0.86, -2.08, mats.trim);
         addRound(sofa, 0.24, 0.52, 1.02, 0.09, -0.92, 0.58, -1.68, mats.trim);
         addRound(sofa, 0.24, 0.52, 1.02, 0.09, 1.62, 0.58, -1.68, mats.trim);
 
-        // Bantal dekoratif miring alami
         const c1 = addRound(sofa, 0.42, 0.42, 0.14, 0.08, -0.52, 0.8, -1.86, std(0xf5f0e8, 0.95));
         c1.rotation.set(-0.2, 0.18, 0.12);
         const c2 = addRound(sofa, 0.38, 0.36, 0.13, 0.08, 0.05, 0.77, -1.85, std(0xc9b9a6, 0.95));
@@ -1066,7 +1061,6 @@
         tagPart(sofa, 'trim');
         popTargets.push(sofa);
 
-        // Meja kopi marmer & kayu bundar modern
         const table = new THREE.Group();
         addCyl(table, 0.7, 0.7, 0.06, 32, 0.35, 0.6, 0.15, std(0xf2eee7, 0.35, 0.05));
         addCyl(table, 0.72, 0.72, 0.04, 32, 0.35, 0.56, 0.15, mats.brass);
@@ -1074,7 +1068,6 @@
           const a = (i / 4) * Math.PI * 2 + 0.4;
           addCyl(table, 0.026, 0.018, 0.44, 10, 0.35 + Math.cos(a) * 0.42, 0.34, 0.15 + Math.sin(a) * 0.42, std(0x6e5239, 0.6));
         }
-        // Vas keramik & buku
         addCyl(table, 0.07, 0.11, 0.24, 18, 0.12, 0.75, 0.05, std(0xf2ede4, 0.4));
         addCyl(table, 0.035, 0.07, 0.08, 16, 0.12, 0.89, 0.05, std(0xf2ede4, 0.4));
         addRound(table, 0.36, 0.045, 0.26, 0.01, 0.55, 0.66, 0.25, std(0x8a7d70, 0.7));
@@ -1082,7 +1075,6 @@
         g.add(table);
         popTargets.push(table);
 
-        // Lampu lantai modern melengkung
         const lamp = new THREE.Group();
         addCyl(lamp, 0.24, 0.26, 0.06, 24, -1.9, 0.15, -1.9, std(0x4a4540, 0.45, 0.3));
         addCyl(lamp, 0.026, 0.03, 2.05, 12, -1.9, 1.18, -1.9, mats.brass);
@@ -1090,7 +1082,6 @@
         g.add(lamp);
         popTargets.push(lamp);
 
-        // Credenza kayu minimalis dengan handle kuningan
         const credenza = new THREE.Group();
         addRound(credenza, 0.62, 0.54, 1.8, 0.04, -2.28, 0.54, 1.0, std(0xc8ad8d, 0.68, 0, { bumpMap: woodBump, bumpScale: 0.03 }));
         addBox(credenza, 0.64, 0.045, 1.84, -2.28, 0.83, 1.0, std(0xf4efe6, 0.4));
@@ -1127,14 +1118,11 @@
         addCyl(g, 1.5, 1.5, 0.035, 36, -0.5, 0.135, 0.45, std(0xe5dbc8, 0.96), false);
         addCyl(g, 1.28, 1.28, 0.04, 36, -0.5, 0.14, 0.45, std(0xf2ece1, 0.96), false);
 
-        // Ranjang modern empuk dengan headboard panel & selimut terlipat
         const bed = new THREE.Group();
         addRound(bed, 2.48, 0.32, 2.9, 0.06, 0.15, 0.3, -0.95, std(0xe9edf0, 0.6));
         addRound(bed, 2.32, 0.28, 2.74, 0.09, 0.15, 0.58, -0.95, std(0xfdfefe, 0.88));
-        // Selimut bedcover tebal bertekstur
         addRound(bed, 2.38, 0.3, 1.65, 0.1, 0.15, 0.62, -0.36, mats.trim);
         addRound(bed, 2.4, 0.14, 0.42, 0.06, 0.15, 0.77, -1.06, std(0xe3edf2, 0.88));
-        // Headboard empuk bersegmen
         addRound(bed, 2.58, 1.18, 0.22, 0.09, 0.15, 0.92, -2.36, mats.trim);
         [-0.45, 0.75].forEach(bx => {
           const bp1 = addRound(bed, 0.82, 0.28, 0.42, 0.1, bx, 0.84, -1.96, std(0xf7fafc, 0.95));
@@ -1208,7 +1196,6 @@
         winR.position.set(0.35, 1.9, -2.62);
         g.add(winR);
 
-        // Kursi rotan/kayu tropis dengan bantalan bulat lembut
         const makeRattanChair = (x, z, rotY) => {
           const ch = new THREE.Group();
           ch.position.set(x, 0.12, z);
@@ -1260,13 +1247,11 @@
         g.add(tropArt);
 
       } else {
-        // Karpet etnik berlapis
         addRound(g, 3.85, 0.04, 2.6, 0.08, 0.15, 0.135, 0.45, std(0x5a2f16, 0.96));
         const rugMain = addRound(g, 3.45, 0.045, 2.2, 0.07, 0.15, 0.14, 0.45, mats.trim);
         tagPart(rugMain, 'trim');
         addRound(g, 2.65, 0.05, 1.5, 0.06, 0.15, 0.145, 0.45, std(0xd4984a, 0.96));
 
-        // Bangku kayu jati ukir modern + bantal tenun empuk
         const bench = new THREE.Group();
         addRound(bench, 2.84, 0.22, 0.98, 0.05, 0.2, 0.38, -1.65, std(0x5e3418, 0.68, 0, { bumpMap: woodBump, bumpScale: 0.03 }));
         addRound(bench, 2.64, 0.2, 0.84, 0.08, 0.2, 0.56, -1.62, std(0xeedcc4, 0.92));
@@ -1360,7 +1345,7 @@
     scene.add(pourStream);
 
     // =========================================================================
-    // 5. FITUR UPLOAD FOTO RUMAH/RUANGAN & CLICK-TO-PAINT (Flood Fill Multiply)
+    // 5. FITUR UPLOAD FOTO RUMAH/RUANGAN & CLICK-TO-PAINT (Presisi + Undo + Hapus)
     // =========================================================================
     const photoModeWrap = document.getElementById('photoModeWrap');
     const photoCanvas = document.getElementById('photoCanvas');
@@ -1368,6 +1353,11 @@
     const photoEmpty = document.getElementById('photoEmpty');
     const photoUploadInput = document.getElementById('photoUploadInput');
     let originalPhotoData = null;
+    let photoHistory = []; // Menyimpan riwayat untuk tombol Undo
+    let photoTolerance = 28; // Default lebih ketat agar tidak melebar
+    let photoToolMode = 'fill'; // 'fill' | 'eraser'
+    let isErasing = false;
+    let eraserBrushSize = 18;
 
     photoUploadInput.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
@@ -1382,6 +1372,7 @@
           photoCanvas.height = Math.round(img.height * scale);
           photoCtx.drawImage(img, 0, 0, photoCanvas.width, photoCanvas.height);
           originalPhotoData = photoCtx.getImageData(0, 0, photoCanvas.width, photoCanvas.height);
+          photoHistory = [];
           photoEmpty.classList.add('hidden');
           photoCanvas.classList.remove('hidden');
           renderPartSelector();
@@ -1397,45 +1388,157 @@
       return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
     }
 
-    photoCanvas.addEventListener('click', (e) => {
+    function savePhotoHistory() {
       if (!originalPhotoData) return;
-      const rect = photoCanvas.getBoundingClientRect();
-      const x = Math.floor(((e.clientX - rect.left) / rect.width) * photoCanvas.width);
-      const y = Math.floor(((e.clientY - rect.top) / rect.height) * photoCanvas.height);
+      if (photoHistory.length >= 15) photoHistory.shift(); // Maksimal 15 langkah undo
+      photoHistory.push(photoCtx.getImageData(0, 0, photoCanvas.width, photoCanvas.height));
+    }
 
+    function getPhotoCoords(e) {
+      const rect = photoCanvas.getBoundingClientRect();
+      return {
+        x: Math.floor(((e.clientX - rect.left) / rect.width) * photoCanvas.width),
+        y: Math.floor(((e.clientY - rect.top) / rect.height) * photoCanvas.height),
+      };
+    }
+
+    function applyEraserAt(x, y) {
+      if (!originalPhotoData) return;
+      const w = photoCanvas.width;
+      const h = photoCanvas.height;
+      const r = eraserBrushSize;
+      const x0 = Math.max(0, x - r);
+      const y0 = Math.max(0, y - r);
+      const bw = Math.min(w - x0, r * 2);
+      const bh = Math.min(h - y0, r * 2);
+      if (bw <= 0 || bh <= 0) return;
+
+      const cur = photoCtx.getImageData(x0, y0, bw, bh);
+      const cd = cur.data;
+      const src = originalPhotoData.data;
+
+      for (let dy = 0; dy < bh; dy++) {
+        for (let dx = 0; dx < bw; dx++) {
+          const px = x0 + dx;
+          const py = y0 + dy;
+          if ((px - x) * (px - x) + (py - y) * (py - y) <= r * r) {
+            const ci = (dy * bw + dx) * 4;
+            const si = (py * w + px) * 4;
+            cd[ci]     = src[si];
+            cd[ci + 1] = src[si + 1];
+            cd[ci + 2] = src[si + 2];
+            cd[ci + 3] = src[si + 3];
+          }
+        }
+      }
+      photoCtx.putImageData(cur, x0, y0);
+    }
+
+    photoCanvas.addEventListener('pointerdown', (e) => {
+      if (!originalPhotoData) return;
+      const { x, y } = getPhotoCoords(e);
+
+      if (photoToolMode === 'eraser') {
+        savePhotoHistory();
+        isErasing = true;
+        applyEraserAt(x, y);
+        return;
+      }
+
+      // Mode Klik Cat (Flood Fill Presisi)
+      savePhotoHistory();
       const w = photoCanvas.width;
       const h = photoCanvas.height;
       const src = originalPhotoData.data;
       const imgData = photoCtx.getImageData(0, 0, w, h);
       const dst = imgData.data;
 
-      const idx0 = (y * w + x) * 4;
-      const tr = src[idx0], tg = src[idx0 + 1], tb = src[idx0 + 2];
+      // 1. Ambil rata-rata warna 3x3 di titik klik
+      let sr = 0, sg = 0, sb = 0, sc = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < w && ny < h) {
+            const ni = (ny * w + nx) * 4;
+            sr += src[ni]; sg += src[ni + 1]; sb += src[ni + 2]; sc++;
+          }
+        }
+      }
+      const tr = sr / sc, tg = sg / sc, tb = sb / sc;
+      const baseLum = Math.max(1, tr * 0.299 + tg * 0.587 + tb * 0.114);
       const paint = hexToRgb(activeSwatch.hex);
-      const tol = 38; // Toleransi kemiripan warna area dinding
 
+      // 2. Flood Fill menggunakan nilai Slider Toleransi
+      const mask = new Uint8Array(w * h);
       const visited = new Uint8Array(w * h);
-      const stack = [[x, y]];
+      const stack = [[x, y, tr, tg, tb]];
+
+      const colorTol = photoTolerance;
+      const edgeTol = Math.max(6, Math.round(photoTolerance * 0.42));
+      const lumTol = Math.round(photoTolerance * 1.9);
+
       while (stack.length) {
-        const [cx, cy] = stack.pop();
+        const [cx, cy, pr, pg, pb] = stack.pop();
         if (cx < 0 || cy < 0 || cx >= w || cy >= h) continue;
         const p = cy * w + cx;
         if (visited[p]) continue;
-        const i = p * 4;
-        const dr = src[i] - tr, dg = src[i + 1] - tg, db = src[i + 2] - tb;
-        if (Math.sqrt(dr * dr + dg * dg + db * db) > tol) continue;
-
         visited[p] = 1;
-        // Blend multiply agar tekstur & bayangan asli tembok tetap terlihat realistis
-        const shade = (src[i] * 0.299 + src[i + 1] * 0.587 + src[i + 2] * 0.114) / 235;
-        const blend = 0.72;
-        dst[i]     = Math.min(255, Math.round(src[i]     * (1 - blend) + (paint.r * shade) * blend));
-        dst[i + 1] = Math.min(255, Math.round(src[i + 1] * (1 - blend) + (paint.g * shade) * blend));
-        dst[i + 2] = Math.min(255, Math.round(src[i + 2] * (1 - blend) + (paint.b * shade) * blend));
 
-        stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+        const i = p * 4;
+        const cr = src[i], cg = src[i + 1], cb = src[i + 2];
+
+        const er = cr - pr, eg = cg - pg, eb = cb - pb;
+        if (Math.sqrt(er * er + eg * eg + eb * eb) > edgeTol) continue;
+
+        const dr = cr - tr, dg = cg - tg, db = cb - tb;
+        const dist = Math.sqrt(dr * dr * 0.35 + dg * dg * 0.5 + db * db * 0.35);
+        const lum = cr * 0.299 + cg * 0.587 + cb * 0.114;
+        if (dist > colorTol || Math.abs(lum - baseLum) > lumTol) continue;
+
+        mask[p] = 1;
+        stack.push(
+          [cx + 1, cy, cr, cg, cb],
+          [cx - 1, cy, cr, cg, cb],
+          [cx, cy + 1, cr, cg, cb],
+          [cx, cy - 1, cr, cg, cb]
+        );
       }
+
+      // 3. Terapkan warna akurat + feathering 1px
+      for (let py = 0; py < h; py++) {
+        for (let px = 0; px < w; px++) {
+          const p = py * w + px;
+          if (!mask[p]) continue;
+
+          let edgeSum = mask[p];
+          let nCount = 1;
+          if (px > 0)     { edgeSum += mask[p - 1]; nCount++; }
+          if (px < w - 1) { edgeSum += mask[p + 1]; nCount++; }
+          if (py > 0)     { edgeSum += mask[p - w]; nCount++; }
+          if (py < h - 1) { edgeSum += mask[p + w]; nCount++; }
+          const alpha = (edgeSum / nCount) * 0.92;
+
+          const i = p * 4;
+          const pixLum = src[i] * 0.299 + src[i + 1] * 0.587 + src[i + 2] * 0.114;
+          const shade = Math.min(1.25, Math.max(0.42, pixLum / baseLum));
+
+          dst[i]     = Math.round(src[i]     * (1 - alpha) + Math.min(255, paint.r * shade) * alpha);
+          dst[i + 1] = Math.round(src[i + 1] * (1 - alpha) + Math.min(255, paint.g * shade) * alpha);
+          dst[i + 2] = Math.round(src[i + 2] * (1 - alpha) + Math.min(255, paint.b * shade) * alpha);
+        }
+      }
+
       photoCtx.putImageData(imgData, 0, 0);
+    });
+
+    photoCanvas.addEventListener('pointermove', (e) => {
+      if (!isErasing || photoToolMode !== 'eraser') return;
+      const { x, y } = getPhotoCoords(e);
+      applyEraserAt(x, y);
+    });
+
+    window.addEventListener('pointerup', () => {
+      isErasing = false;
     });
 
     // =========================================================================
@@ -1553,12 +1656,39 @@
         el.innerHTML = `
           <button onclick="document.getElementById('photoUploadInput').click()"
             class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-900 border border-white">
-            📁 Ganti Foto
+            📁 Ganti
+          </button>
+          <button onclick="window._setPhotoTool('fill')"
+            class="px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+              photoToolMode === 'fill'
+                ? 'bg-amber-400 text-slate-900 border-amber-300'
+                : 'bg-white/10 text-white border-white/15 hover:bg-white/20'
+            }">
+            🎨 Cat
+          </button>
+          <button onclick="window._setPhotoTool('eraser')"
+            class="px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+              photoToolMode === 'eraser'
+                ? 'bg-red-500 text-white border-red-400'
+                : 'bg-white/10 text-white border-white/15 hover:bg-white/20'
+            }">
+            🧽 Hapus
+          </button>
+          <button onclick="window._undoPhoto()"
+            class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/20">
+            ↩ Undo
           </button>
           <button onclick="window._resetPhoto()"
             class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/20">
-            ↺ Reset Cat
+            ↺ Reset
           </button>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/30 border border-white/15 text-[11px] text-white/90">
+            <span>Tol:</span>
+            <input type="range" min="10" max="60" value="${photoTolerance}"
+              oninput="window._setPhotoTolerance(this.value)"
+              class="w-16 sm:w-20 accent-amber-400 cursor-pointer" />
+            <span id="tolVal" class="font-mono w-5 text-right">${photoTolerance}</span>
+          </label>
         `;
         return;
       }
@@ -1678,7 +1808,24 @@
       renderSwatches();
     };
     window._resetPhoto = () => {
-      if (originalPhotoData) photoCtx.putImageData(originalPhotoData, 0, 0);
+      if (originalPhotoData) {
+        savePhotoHistory();
+        photoCtx.putImageData(originalPhotoData, 0, 0);
+      }
+    };
+    window._undoPhoto = () => {
+      if (photoHistory.length > 0) {
+        photoCtx.putImageData(photoHistory.pop(), 0, 0);
+      }
+    };
+    window._setPhotoTool = (mode) => {
+      photoToolMode = mode;
+      renderPartSelector();
+    };
+    window._setPhotoTolerance = (val) => {
+      photoTolerance = Number(val);
+      const t = document.getElementById('tolVal');
+      if (t) t.textContent = val;
     };
     window._applyColor = (hex, name, code) => {
       activeSwatch = { hex, name, code };
