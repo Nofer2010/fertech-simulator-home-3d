@@ -38,6 +38,13 @@
       cursor: grab;
     }
     #canvas3d:active { cursor: grabbing; }
+    #photoCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: crosshair;
+      display: block;
+    }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }
   </style>
@@ -96,15 +103,29 @@
           Saatnya kasih warna baru!
         </h2>
         <p id="stageHint" class="text-[11px] sm:text-xs text-white/75 mt-0.5">
-          Seret untuk memutar 3D • Scroll/Cubit untuk zoom
+          Seret untuk memutar 3D • Klik bagian rumah untuk mengganti warna
         </p>
       </div>
 
       <!-- Three.js Canvas -->
       <canvas id="canvas3d"></canvas>
 
+      <!-- Uploaded Photo Paint Mode Overlay -->
+      <div id="photoModeWrap" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950/65 p-3">
+        <canvas id="photoCanvas" class="hidden rounded-2xl max-h-[82%] max-w-full shadow-2xl border border-white/20"></canvas>
+        <div id="photoEmpty" class="text-center p-6 rounded-2xl bg-black/40 border border-dashed border-white/30 max-w-sm">
+          <p class="text-3xl mb-2">🏠</p>
+          <p class="font-bold text-sm mb-1">Upload Foto Rumah / Ruangan</p>
+          <p class="text-xs text-white/70 mb-4">Unggah foto depan rumah, kamar, atau ruang tamu. Lalu klik area dinding untuk mengganti warnanya.</p>
+          <button type="button" onclick="document.getElementById('photoUploadInput').click()" class="px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold shadow hover:bg-amber-100 transition">
+            Pilih Foto dari Galeri
+          </button>
+        </div>
+        <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+      </div>
+
       <!-- Bottom Part Selector -->
-      <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap justify-center gap-1.5 sm:gap-2">
+      <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap justify-center gap-1.5 sm:gap-2">
         <div id="partSelector" class="glass rounded-2xl px-2.5 py-2 flex flex-wrap justify-center gap-1.5"></div>
       </div>
     </section>
@@ -230,7 +251,6 @@
       nippon: {
         label: 'Nippon Paint',
         colors: [
-          // Off-White & Whites
           { name: 'Pure White', code: 'NP 1000', hex: '#FFFFFF' },
           { name: 'Whispering White', code: 'NP OW 1001 P', hex: '#F6F6F2' },
           { name: 'Hush White', code: 'NP OW 1003 P', hex: '#F4F5F3' },
@@ -251,7 +271,6 @@
           { name: 'Antique White', code: 'NP OW 1074 P', hex: '#E9DFCE' },
           { name: 'Linen White', code: 'NP OW 1080 P', hex: '#E8E1D3' },
           { name: 'Cream Silk', code: 'NP OW 1091 P', hex: '#EAE0CC' },
-          // Neutrals, Grays & Blacks
           { name: 'Light Ash', code: 'NP N 1995 P', hex: '#DDE0E2' },
           { name: 'Silver Mist', code: 'NP N 2001 P', hex: '#D6D9DB' },
           { name: 'Minimalist Gray', code: 'NP N 2005 P', hex: '#D2D5D7' },
@@ -266,7 +285,6 @@
           { name: 'Graphite', code: 'NP N 2053 D', hex: '#484D52' },
           { name: 'Charcoal Black', code: 'NP N 2055 D', hex: '#383C40' },
           { name: 'Jet Black', code: 'NP N 2060 D', hex: '#232629' },
-          // Warm Sand, Beige, Taupe & Browns
           { name: 'Warm Sand', code: 'NP N 1845 P', hex: '#DFCFB8' },
           { name: 'Soft Almond', code: 'NP N 1847 P', hex: '#DAC7AE' },
           { name: 'Cappuccino', code: 'NP N 1851 T', hex: '#C7B096' },
@@ -279,7 +297,6 @@
           { name: 'Desert Khaki', code: 'NP 1848', hex: '#BFA78A' },
           { name: 'Saddle Brown', code: 'NP 1865', hex: '#8A5A3B' },
           { name: 'Walnut Bark', code: 'NP 1878', hex: '#5A3A28' },
-          // Yellows & Oranges
           { name: 'Soft Lemon', code: 'NP YO 1105 P', hex: '#FBF2C6' },
           { name: 'Vanilla Cream', code: 'NP YO 1112 P', hex: '#F7EAC0' },
           { name: 'Buttercup', code: 'NP YO 1122 P', hex: '#F5E1A4' },
@@ -289,7 +306,6 @@
           { name: 'Soft Peach', code: 'NP YO 1148 P', hex: '#F5D8C1' },
           { name: 'Apricot Blush', code: 'NP YO 1152 T', hex: '#E8A87C' },
           { name: 'Tangerine', code: 'NP YO 1160 A', hex: '#E07A38' },
-          // Reds, Terracottas & Pinks
           { name: 'Blush Pink', code: 'NP R 1250 P', hex: '#F2D8D9' },
           { name: 'Dusty Pink', code: 'NP R 1258 P', hex: '#DEC0C2' },
           { name: 'Soft Rose', code: 'NP R 1265 T', hex: '#D09EA2' },
@@ -298,7 +314,6 @@
           { name: 'Burnt Sienna', code: 'NP AC 2125 A', hex: '#9E4B33' },
           { name: 'Maroon Classic', code: 'NP R 1285 D', hex: '#7A282B' },
           { name: 'Crimson Red', code: 'NP R 1288 D', hex: '#9E2A2B' },
-          // Greens
           { name: 'Pale Mint', code: 'NP BGG 1712 P', hex: '#DFEDE4' },
           { name: 'Mint Dew', code: 'NP BGG 1720 P', hex: '#CCE3D5' },
           { name: 'Celadon Green', code: 'NP BGG 1732 P', hex: '#B7CEBD' },
@@ -311,7 +326,6 @@
           { name: 'Emerald Leaf', code: 'NP BGG 1812 D', hex: '#2D6A4F' },
           { name: 'Deep Pine', code: 'NP BGG 1818 D', hex: '#1F4D3A' },
           { name: 'Tropical Palm', code: 'NP 3255', hex: '#4A7C59' },
-          // Blues
           { name: 'Ice Blue', code: 'NP PB 1515 P', hex: '#DCE9F2' },
           { name: 'Sky Blue', code: 'NP PB 1525 P', hex: '#B8D4E6' },
           { name: 'Baby Blue', code: 'NP PB 1532 P', hex: '#A3C4DC' },
@@ -322,13 +336,11 @@
           { name: 'Royal Navy', code: 'NP PB 1568 D', hex: '#223B58' },
           { name: 'Midnight Blue', code: 'NP PB 1575 D', hex: '#1A2B42' },
           { name: 'Azure Coast', code: 'NP 3882', hex: '#5E93B8' },
-          // Purples & Mauves
           { name: 'Lavender Mist', code: 'NP M 1410 P', hex: '#E3DCE8' },
           { name: 'Soft Lilac', code: 'NP M 1418 P', hex: '#CFC3D9' },
           { name: 'Dusty Mauve', code: 'NP M 1425 T', hex: '#A693AB' },
           { name: 'Muted Plum', code: 'NP M 1435 D', hex: '#6E5066' },
           { name: 'Royal Violet', code: 'NP M 1445 D', hex: '#4D3659' },
-          // Popular Weatherbond / Exterior Accents
           { name: 'Heritage Brown', code: 'NP AC 2130 A', hex: '#63432D' },
           { name: 'Canyon Clay', code: 'NP AC 2115 A', hex: '#A85F42' },
           { name: 'Coastal Teal', code: 'NP AC 2108 A', hex: '#3D7278' },
@@ -338,102 +350,92 @@
       },
       ncs: {
         label: 'NCS',
-        colors: (() => {
-          const list = [
-            // Neutral Grays (S xxxx-N)
-            { name: 'NCS White', code: 'NCS S 0500-N', hex: '#F6F6F4' },
-            { name: 'NCS Off White', code: 'NCS S 1000-N', hex: '#E6E6E4' },
-            { name: 'NCS Light Gray', code: 'NCS S 1500-N', hex: '#D5D6D5' },
-            { name: 'NCS Silver Gray', code: 'NCS S 2000-N', hex: '#C6C6C5' },
-            { name: 'NCS Fog Gray', code: 'NCS S 2500-N', hex: '#B8B8B7' },
-            { name: 'NCS Ash Gray', code: 'NCS S 3000-N', hex: '#AAAAAA' },
-            { name: 'NCS Medium Gray', code: 'NCS S 3500-N', hex: '#9D9E9E' },
-            { name: 'NCS Pewter Gray', code: 'NCS S 4000-N', hex: '#909191' },
-            { name: 'NCS Slate Gray', code: 'NCS S 4500-N', hex: '#838484' },
-            { name: 'NCS Iron Gray', code: 'NCS S 5000-N', hex: '#777878' },
-            { name: 'NCS Dark Gray', code: 'NCS S 6000-N', hex: '#5F6060' },
-            { name: 'NCS Graphite', code: 'NCS S 7000-N', hex: '#484949' },
-            { name: 'NCS Charcoal', code: 'NCS S 8000-N', hex: '#313232' },
-            { name: 'NCS Deep Black', code: 'NCS S 9000-N', hex: '#1B1B1B' },
-            // Warm Whites & Tinted Neutrals
-            { name: 'NCS Warm White', code: 'NCS S 0502-Y', hex: '#F4F1E8' },
-            { name: 'NCS Cream White', code: 'NCS S 0505-Y10R', hex: '#F3ECE0' },
-            { name: 'NCS Soft Bone', code: 'NCS S 0505-Y20R', hex: '#F3EAE0' },
-            { name: 'NCS Warm Gray 10', code: 'NCS S 1002-Y', hex: '#E3E0D6' },
-            { name: 'NCS Warm Gray 20', code: 'NCS S 2002-Y', hex: '#C8C5BC' },
-            { name: 'NCS Warm Gray 35', code: 'NCS S 3502-Y', hex: '#A3A096' },
-            { name: 'NCS Warm Gray 50', code: 'NCS S 5002-Y', hex: '#7E7B73' },
-            { name: 'NCS Cool White', code: 'NCS S 0502-B', hex: '#EFF2F3' },
-            { name: 'NCS Cool Gray 20', code: 'NCS S 2002-B', hex: '#C1C6C9' },
-            { name: 'NCS Cool Gray 45', code: 'NCS S 4502-B', hex: '#848C92' },
-            { name: 'NCS Cool Gray 65', code: 'NCS S 6502-B', hex: '#545B61' },
-            { name: 'NCS Cool Gray 85', code: 'NCS S 8502-B', hex: '#292E32' },
-            { name: 'NCS Green Gray 20', code: 'NCS S 2002-G', hex: '#C2C7C2' },
-            { name: 'NCS Green Gray 40', code: 'NCS S 4002-G', hex: '#909691' },
-            // Yellows & Ochres (Y / Y10R / Y20R / Y30R)
-            { name: 'NCS Soft Lemon', code: 'NCS S 0510-Y', hex: '#F7F1D4' },
-            { name: 'NCS Butter Yellow', code: 'NCS S 1020-Y', hex: '#F2E4A8' },
-            { name: 'NCS Sun Yellow', code: 'NCS S 1040-Y', hex: '#F2D674' },
-            { name: 'NCS Warm Gold', code: 'NCS S 2040-Y10R', hex: '#D3AE62' },
-            { name: 'NCS Mustard', code: 'NCS S 3040-Y10R', hex: '#B8944C' },
-            { name: 'NCS Soft Sand', code: 'NCS S 1010-Y20R', hex: '#E8D9C1' },
-            { name: 'NCS Sand Dune', code: 'NCS S 1515-Y20R', hex: '#DEC9AA' },
-            { name: 'NCS Warm Beige', code: 'NCS S 2010-Y30R', hex: '#D1BC9F' },
-            { name: 'NCS Desert Clay', code: 'NCS S 3020-Y30R', hex: '#B89872' },
-            { name: 'NCS Taupe Brown', code: 'NCS S 4010-Y30R', hex: '#A08A73' },
-            { name: 'NCS Cocoa Brown', code: 'NCS S 6020-Y30R', hex: '#6B513B' },
-            { name: 'NCS Dark Espresso', code: 'NCS S 8010-Y30R', hex: '#3D2E23' },
-            // Oranges, Terracottas & Reds (Y50R - R)
-            { name: 'NCS Soft Peach', code: 'NCS S 1020-Y50R', hex: '#EFC9AC' },
-            { name: 'NCS Apricot', code: 'NCS S 1530-Y50R', hex: '#E5AE86' },
-            { name: 'NCS Burnt Orange', code: 'NCS S 2050-Y60R', hex: '#CE7847' },
-            { name: 'NCS Terracotta', code: 'NCS S 3040-Y70R', hex: '#B86E4B' },
-            { name: 'NCS Warm Rust', code: 'NCS S 4040-Y70R', hex: '#9E563B' },
-            { name: 'NCS Brick Red', code: 'NCS S 3560-Y80R', hex: '#9E3E2E' },
-            { name: 'NCS Deep Rust', code: 'NCS S 5040-Y80R', hex: '#7A3D2F' },
-            { name: 'NCS Oxide Red', code: 'NCS S 5540-Y90R', hex: '#6E2E2B' },
-            { name: 'NCS Soft Blush', code: 'NCS S 1010-R', hex: '#EAD9D8' },
-            { name: 'NCS Dusty Rose', code: 'NCS S 2020-R10B', hex: '#CFAEB2' },
-            { name: 'NCS Muted Rose', code: 'NCS S 3020-R10B', hex: '#B28C91' },
-            { name: 'NCS Crimson', code: 'NCS S 2570-R', hex: '#A32638' },
-            { name: 'NCS Burgundy', code: 'NCS S 6030-R', hex: '#5D2930' },
-            // Purples & Violets (R20B - R70B)
-            { name: 'NCS Lavender Mist', code: 'NCS S 1010-R40B', hex: '#E0DAE6' },
-            { name: 'NCS Soft Lilac', code: 'NCS S 2015-R40B', hex: '#C6BCD0' },
-            { name: 'NCS Muted Plum', code: 'NCS S 5020-R30B', hex: '#7A5B6B' },
-            { name: 'NCS Dusty Violet', code: 'NCS S 4020-R50B', hex: '#887A99' },
-            { name: 'NCS Deep Plum', code: 'NCS S 7020-R50B', hex: '#43344D' },
-            // Blues (R80B - B40G)
-            { name: 'NCS Ice Blue', code: 'NCS S 0510-R90B', hex: '#E2ECF2' },
-            { name: 'NCS Powder Blue', code: 'NCS S 1515-R90B', hex: '#B4C9D6' },
-            { name: 'NCS Sky Blue', code: 'NCS S 2030-R90B', hex: '#90B2C9' },
-            { name: 'NCS Coastal Blue', code: 'NCS S 3030-R90B', hex: '#6F95B0' },
-            { name: 'NCS Denim Blue', code: 'NCS S 4030-R90B', hex: '#587892' },
-            { name: 'NCS Slate Blue', code: 'NCS S 5020-R90B', hex: '#576D7E' },
-            { name: 'NCS Steel Navy', code: 'NCS S 6020-R90B', hex: '#3B4F60' },
-            { name: 'NCS Deep Navy', code: 'NCS S 7020-R90B', hex: '#223548' },
-            { name: 'NCS Midnight', code: 'NCS S 8010-R90B', hex: '#1F2B38' },
-            { name: 'NCS Aqua Mist', code: 'NCS S 1010-B30G', hex: '#DBE8E6' },
-            { name: 'NCS Soft Aqua', code: 'NCS S 1020-B50G', hex: '#BDD8D5' },
-            { name: 'NCS Seafoam', code: 'NCS S 2020-B50G', hex: '#9EBDB9' },
-            { name: 'NCS Teal Slate', code: 'NCS S 4020-B50G', hex: '#6D8D89' },
-            { name: 'NCS Deep Teal', code: 'NCS S 6030-B50G', hex: '#325E5B' },
-            // Greens (G - G80Y)
-            { name: 'NCS Mint White', code: 'NCS S 0510-G', hex: '#E4EFE8' },
-            { name: 'NCS Soft Mint', code: 'NCS S 1015-G10Y', hex: '#CBE0D3' },
-            { name: 'NCS Sage Mist', code: 'NCS S 2010-G30Y', hex: '#BDC7B3' },
-            { name: 'NCS Eucalyptus', code: 'NCS S 3015-G10Y', hex: '#92A898' },
-            { name: 'NCS Moss Green', code: 'NCS S 3020-G40Y', hex: '#94A181' },
-            { name: 'NCS Olive Green', code: 'NCS S 4020-G50Y', hex: '#848F70' },
-            { name: 'NCS Fern Green', code: 'NCS S 4030-G10Y', hex: '#688A72' },
-            { name: 'NCS Forest Pine', code: 'NCS S 6020-G10Y', hex: '#415D4E' },
-            { name: 'NCS Dark Moss', code: 'NCS S 6020-G50Y', hex: '#4F573E' },
-            { name: 'NCS Deep Forest', code: 'NCS S 7020-G10Y', hex: '#2D4237' },
-            { name: 'NCS Pistachio', code: 'NCS S 1520-G70Y', hex: '#CCD4A8' },
-            { name: 'NCS Warm Olive', code: 'NCS S 3020-G80Y', hex: '#A3A378' },
-          ];
-          return list;
-        })()
+        colors: [
+          { name: 'NCS White', code: 'NCS S 0500-N', hex: '#F6F6F4' },
+          { name: 'NCS Off White', code: 'NCS S 1000-N', hex: '#E6E6E4' },
+          { name: 'NCS Light Gray', code: 'NCS S 1500-N', hex: '#D5D6D5' },
+          { name: 'NCS Silver Gray', code: 'NCS S 2000-N', hex: '#C6C6C5' },
+          { name: 'NCS Fog Gray', code: 'NCS S 2500-N', hex: '#B8B8B7' },
+          { name: 'NCS Ash Gray', code: 'NCS S 3000-N', hex: '#AAAAAA' },
+          { name: 'NCS Medium Gray', code: 'NCS S 3500-N', hex: '#9D9E9E' },
+          { name: 'NCS Pewter Gray', code: 'NCS S 4000-N', hex: '#909191' },
+          { name: 'NCS Slate Gray', code: 'NCS S 4500-N', hex: '#838484' },
+          { name: 'NCS Iron Gray', code: 'NCS S 5000-N', hex: '#777878' },
+          { name: 'NCS Dark Gray', code: 'NCS S 6000-N', hex: '#5F6060' },
+          { name: 'NCS Graphite', code: 'NCS S 7000-N', hex: '#484949' },
+          { name: 'NCS Charcoal', code: 'NCS S 8000-N', hex: '#313232' },
+          { name: 'NCS Deep Black', code: 'NCS S 9000-N', hex: '#1B1B1B' },
+          { name: 'NCS Warm White', code: 'NCS S 0502-Y', hex: '#F4F1E8' },
+          { name: 'NCS Cream White', code: 'NCS S 0505-Y10R', hex: '#F3ECE0' },
+          { name: 'NCS Soft Bone', code: 'NCS S 0505-Y20R', hex: '#F3EAE0' },
+          { name: 'NCS Warm Gray 10', code: 'NCS S 1002-Y', hex: '#E3E0D6' },
+          { name: 'NCS Warm Gray 20', code: 'NCS S 2002-Y', hex: '#C8C5BC' },
+          { name: 'NCS Warm Gray 35', code: 'NCS S 3502-Y', hex: '#A3A096' },
+          { name: 'NCS Warm Gray 50', code: 'NCS S 5002-Y', hex: '#7E7B73' },
+          { name: 'NCS Cool White', code: 'NCS S 0502-B', hex: '#EFF2F3' },
+          { name: 'NCS Cool Gray 20', code: 'NCS S 2002-B', hex: '#C1C6C9' },
+          { name: 'NCS Cool Gray 45', code: 'NCS S 4502-B', hex: '#848C92' },
+          { name: 'NCS Cool Gray 65', code: 'NCS S 6502-B', hex: '#545B61' },
+          { name: 'NCS Cool Gray 85', code: 'NCS S 8502-B', hex: '#292E32' },
+          { name: 'NCS Green Gray 20', code: 'NCS S 2002-G', hex: '#C2C7C2' },
+          { name: 'NCS Green Gray 40', code: 'NCS S 4002-G', hex: '#909691' },
+          { name: 'NCS Soft Lemon', code: 'NCS S 0510-Y', hex: '#F7F1D4' },
+          { name: 'NCS Butter Yellow', code: 'NCS S 1020-Y', hex: '#F2E4A8' },
+          { name: 'NCS Sun Yellow', code: 'NCS S 1040-Y', hex: '#F2D674' },
+          { name: 'NCS Warm Gold', code: 'NCS S 2040-Y10R', hex: '#D3AE62' },
+          { name: 'NCS Mustard', code: 'NCS S 3040-Y10R', hex: '#B8944C' },
+          { name: 'NCS Soft Sand', code: 'NCS S 1010-Y20R', hex: '#E8D9C1' },
+          { name: 'NCS Sand Dune', code: 'NCS S 1515-Y20R', hex: '#DEC9AA' },
+          { name: 'NCS Warm Beige', code: 'NCS S 2010-Y30R', hex: '#D1BC9F' },
+          { name: 'NCS Desert Clay', code: 'NCS S 3020-Y30R', hex: '#B89872' },
+          { name: 'NCS Taupe Brown', code: 'NCS S 4010-Y30R', hex: '#A08A73' },
+          { name: 'NCS Cocoa Brown', code: 'NCS S 6020-Y30R', hex: '#6B513B' },
+          { name: 'NCS Dark Espresso', code: 'NCS S 8010-Y30R', hex: '#3D2E23' },
+          { name: 'NCS Soft Peach', code: 'NCS S 1020-Y50R', hex: '#EFC9AC' },
+          { name: 'NCS Apricot', code: 'NCS S 1530-Y50R', hex: '#E5AE86' },
+          { name: 'NCS Burnt Orange', code: 'NCS S 2050-Y60R', hex: '#CE7847' },
+          { name: 'NCS Terracotta', code: 'NCS S 3040-Y70R', hex: '#B86E4B' },
+          { name: 'NCS Warm Rust', code: 'NCS S 4040-Y70R', hex: '#9E563B' },
+          { name: 'NCS Brick Red', code: 'NCS S 3560-Y80R', hex: '#9E3E2E' },
+          { name: 'NCS Deep Rust', code: 'NCS S 5040-Y80R', hex: '#7A3D2F' },
+          { name: 'NCS Oxide Red', code: 'NCS S 5540-Y90R', hex: '#6E2E2B' },
+          { name: 'NCS Soft Blush', code: 'NCS S 1010-R', hex: '#EAD9D8' },
+          { name: 'NCS Dusty Rose', code: 'NCS S 2020-R10B', hex: '#CFAEB2' },
+          { name: 'NCS Muted Rose', code: 'NCS S 3020-R10B', hex: '#B28C91' },
+          { name: 'NCS Crimson', code: 'NCS S 2570-R', hex: '#A32638' },
+          { name: 'NCS Burgundy', code: 'NCS S 6030-R', hex: '#5D2930' },
+          { name: 'NCS Lavender Mist', code: 'NCS S 1010-R40B', hex: '#E0DAE6' },
+          { name: 'NCS Soft Lilac', code: 'NCS S 2015-R40B', hex: '#C6BCD0' },
+          { name: 'NCS Muted Plum', code: 'NCS S 5020-R30B', hex: '#7A5B6B' },
+          { name: 'NCS Dusty Violet', code: 'NCS S 4020-R50B', hex: '#887A99' },
+          { name: 'NCS Deep Plum', code: 'NCS S 7020-R50B', hex: '#43344D' },
+          { name: 'NCS Ice Blue', code: 'NCS S 0510-R90B', hex: '#E2ECF2' },
+          { name: 'NCS Powder Blue', code: 'NCS S 1515-R90B', hex: '#B4C9D6' },
+          { name: 'NCS Sky Blue', code: 'NCS S 2030-R90B', hex: '#90B2C9' },
+          { name: 'NCS Coastal Blue', code: 'NCS S 3030-R90B', hex: '#6F95B0' },
+          { name: 'NCS Denim Blue', code: 'NCS S 4030-R90B', hex: '#587892' },
+          { name: 'NCS Slate Blue', code: 'NCS S 5020-R90B', hex: '#576D7E' },
+          { name: 'NCS Steel Navy', code: 'NCS S 6020-R90B', hex: '#3B4F60' },
+          { name: 'NCS Deep Navy', code: 'NCS S 7020-R90B', hex: '#223548' },
+          { name: 'NCS Midnight', code: 'NCS S 8010-R90B', hex: '#1F2B38' },
+          { name: 'NCS Aqua Mist', code: 'NCS S 1010-B30G', hex: '#DBE8E6' },
+          { name: 'NCS Soft Aqua', code: 'NCS S 1020-B50G', hex: '#BDD8D5' },
+          { name: 'NCS Seafoam', code: 'NCS S 2020-B50G', hex: '#9EBDB9' },
+          { name: 'NCS Teal Slate', code: 'NCS S 4020-B50G', hex: '#6D8D89' },
+          { name: 'NCS Deep Teal', code: 'NCS S 6030-B50G', hex: '#325E5B' },
+          { name: 'NCS Mint White', code: 'NCS S 0510-G', hex: '#E4EFE8' },
+          { name: 'NCS Soft Mint', code: 'NCS S 1015-G10Y', hex: '#CBE0D3' },
+          { name: 'NCS Sage Mist', code: 'NCS S 2010-G30Y', hex: '#BDC7B3' },
+          { name: 'NCS Eucalyptus', code: 'NCS S 3015-G10Y', hex: '#92A898' },
+          { name: 'NCS Moss Green', code: 'NCS S 3020-G40Y', hex: '#94A181' },
+          { name: 'NCS Olive Green', code: 'NCS S 4020-G50Y', hex: '#848F70' },
+          { name: 'NCS Fern Green', code: 'NCS S 4030-G10Y', hex: '#688A72' },
+          { name: 'NCS Forest Pine', code: 'NCS S 6020-G10Y', hex: '#415D4E' },
+          { name: 'NCS Dark Moss', code: 'NCS S 6020-G50Y', hex: '#4F573E' },
+          { name: 'NCS Deep Forest', code: 'NCS S 7020-G10Y', hex: '#2D4237' },
+          { name: 'NCS Pistachio', code: 'NCS S 1520-G70Y', hex: '#CCD4A8' },
+          { name: 'NCS Warm Olive', code: 'NCS S 3020-G80Y', hex: '#A3A378' },
+        ]
       }
     };
 
@@ -453,11 +455,11 @@
           { id: 'grass', label: 'Alas Rumput' },
         ],
         defaults: {
-          wall: '#E8D5B5',
-          roof: '#C95B2B',
-          wing: '#1F4B6E',
-          trim: '#6E4528',
-          grass: '#6AB04C',
+          wall: '#ECE7DF',
+          roof: '#383C40',
+          wing: '#4A6E8C',
+          trim: '#7A5438',
+          grass: '#5E9B47',
         }
       },
       netral: {
@@ -511,53 +513,161 @@
           { id: 'trim', label: 'Karpet & Aksen' },
         ],
         defaults: { wall: '#C98A4B', wing: '#EEDCC4', grass: '#8D5B34', trim: '#6F3D1E' }
+      },
+      upload: {
+        label: '📷 Upload Foto',
+        badge: 'MODE FOTO RUMAH / RUANGAN',
+        title: 'Klik Area Dinding di Foto',
+        bg: ['#2c3e50', '#0f172a'],
+        parts: [
+          { id: 'wall', label: 'Warna Cat Aktif' },
+        ],
+        defaults: { wall: '#E8E0D4' }
       }
     };
 
     // =========================================================================
-    // 2. THREE.JS SETUP
+    // 2. THREE.JS SETUP + REALISTIC PBR TEXTURES & RAYCASTER
     // =========================================================================
     const canvas = document.getElementById('canvas3d');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    const defaultCamPos = new THREE.Vector3(9.5, 8.2, 10.5);
+    const defaultCamPos = new THREE.Vector3(9.8, 7.6, 10.8);
     camera.position.copy(defaultCamPos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(0, 1.3, 0);
-    controls.minDistance = 6;
+    controls.target.set(0, 1.35, 0);
+    controls.minDistance = 5.5;
     controls.maxDistance = 24;
-    controls.maxPolarAngle = Math.PI / 2.08;
+    controls.maxPolarAngle = Math.PI / 2.06;
 
-    // Lighting
-    const ambient = new THREE.HemisphereLight(0xffffff, 0x3b4856, 0.85);
+    // Realistic Multi-Point Architectural Lighting
+    const ambient = new THREE.HemisphereLight(0xeef6ff, 0x3b4856, 0.92);
     scene.add(ambient);
 
-    const dirLight = new THREE.DirectionalLight(0xfff6e5, 1.5);
-    dirLight.position.set(8, 14, 9);
+    const dirLight = new THREE.DirectionalLight(0xfff5e4, 1.65);
+    dirLight.position.set(9, 15, 10);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
     dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 32;
-    const d = 8;
+    dirLight.shadow.camera.far = 35;
+    const d = 8.5;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
-    dirLight.shadow.bias = -0.0005;
+    dirLight.shadow.bias = -0.0004;
     scene.add(dirLight);
 
-    const rimLight = new THREE.DirectionalLight(0x9bd6ff, 0.45);
-    rimLight.position.set(-9, 6, -8);
-    scene.add(rimLight);
+    const fillLight = new THREE.DirectionalLight(0xc2e2ff, 0.55);
+    fillLight.position.set(-10, 7, -8);
+    scene.add(fillLight);
+
+    const warmBounce = new THREE.PointLight(0xffd699, 0.45, 18);
+    warmBounce.position.set(0, 2.2, 4.5);
+    scene.add(warmBounce);
+
+    // Procedural PBR Bump / Texture Generators
+    function makeNoiseTexture(size = 256, intensity = 18, streakX = 0, streakY = 0) {
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#dcdcdc';
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < size * 24; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const v = 180 + (Math.random() - 0.5) * intensity * 2;
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(x, y, 1 + streakX, 1 + streakY);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      return tex;
+    }
+
+    const plasterBump = makeNoiseTexture(256, 22, 1, 1);
+    const woodBump = makeNoiseTexture(256, 28, 22, 0);
+    const fabricBump = makeNoiseTexture(256, 30, 2, 2);
+    const grassBump = makeNoiseTexture(256, 36, 1, 2);
+
+    // Shared Paintable Materials (PBR)
+    const mats = {
+      wall: new THREE.MeshStandardMaterial({ color: 0xece7df, roughness: 0.88, metalness: 0.02, bumpMap: plasterBump, bumpScale: 0.025 }),
+      roof: new THREE.MeshStandardMaterial({ color: 0x383c40, roughness: 0.62, metalness: 0.12, bumpMap: plasterBump, bumpScale: 0.02 }),
+      wing: new THREE.MeshStandardMaterial({ color: 0x4a6e8c, roughness: 0.82, metalness: 0.03, bumpMap: plasterBump, bumpScale: 0.025 }),
+      trim: new THREE.MeshStandardMaterial({ color: 0x7a5438, roughness: 0.72, metalness: 0.03, bumpMap: fabricBump, bumpScale: 0.03 }),
+      grass: new THREE.MeshStandardMaterial({ color: 0x5e9b47, roughness: 0.92, metalness: 0.0, bumpMap: grassBump, bumpScale: 0.04 }),
+      soil: new THREE.MeshStandardMaterial({ color: 0x5c422c, roughness: 0.96, metalness: 0.0 }),
+      whiteTrim: new THREE.MeshStandardMaterial({ color: 0xf4f2ed, roughness: 0.52, metalness: 0.05 }),
+      darkMetal: new THREE.MeshStandardMaterial({ color: 0x262a2e, roughness: 0.35, metalness: 0.72 }),
+      brass: new THREE.MeshStandardMaterial({ color: 0xd4a24c, roughness: 0.28, metalness: 0.82 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: 0xbfdbfe, roughness: 0.08, metalness: 0.1, transmission: 0.35, transparent: true, opacity: 0.78 }),
+      warmLight: new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffc66d, emissiveIntensity: 0.75, roughness: 0.4 }),
+    };
+
+    const activeRoot = new THREE.Group();
+    scene.add(activeRoot);
+    const popTargets = [];
+    let clickableMeshes = [];
+
+    function tagPart(obj, partId) {
+      obj.traverse((child) => {
+        if (child.isMesh) {
+          child.userData.partId = partId;
+          clickableMeshes.push(child);
+        }
+      });
+      return obj;
+    }
+
+    let highlightPartId = null;
+    let highlightEnd = 0;
+    function flashPart(partId) {
+      highlightPartId = partId;
+      highlightEnd = performance.now() + 360;
+    }
+
+    // Helper: Smooth Rounded Box (untuk bantal, sofa, kasur agar tidak kaku)
+    function createRoundedBox(w, h, d, r = 0.06, mat) {
+      const x = -w / 2, y = -h / 2;
+      const rr = Math.min(r, w / 2, h / 2);
+      const shape = new THREE.Shape();
+      shape.moveTo(x + rr, y);
+      shape.lineTo(x + w - rr, y);
+      shape.quadraticCurveTo(x + w, y, x + w, y + rr);
+      shape.lineTo(x + w, y + h - rr);
+      shape.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      shape.lineTo(x + rr, y + h);
+      shape.quadraticCurveTo(x, y + h, x, y + h - rr);
+      shape.lineTo(x, y + rr);
+      shape.quadraticCurveTo(x, y, x + rr, y);
+
+      const bevel = Math.min(0.035, d * 0.2);
+      const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.01, d - bevel * 2),
+        bevelEnabled: true,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 3
+      });
+      geom.center();
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
 
     // Helper: Rounded Extruded Base
     function createRoundedBase(width, depth, radius, height, material) {
@@ -581,253 +691,228 @@
       return mesh;
     }
 
-    // Helper: Framed Window
-    function createWindow(w, h, glassColor = 0xdbeafe) {
+    // Helper: Modern Black-Frame Architectural Window
+    function createWindow(w, h, glassMatCustom = mats.glass) {
       const g = new THREE.Group();
-      const frameMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: glassColor, roughness: 0.15, metalness: 0.2 });
-
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), glassMat);
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), glassMatCustom);
       g.add(glass);
 
-      const t = 0.08;
-      const top = new THREE.Mesh(new THREE.BoxGeometry(w + t * 2, t, 0.12), frameMat);
+      const t = 0.065;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w + t * 2, t, 0.11), mats.darkMetal);
       top.position.y = h / 2 + t / 2;
       g.add(top);
 
-      const bot = new THREE.Mesh(new THREE.BoxGeometry(w + t * 2, t, 0.12), frameMat);
+      const bot = new THREE.Mesh(new THREE.BoxGeometry(w + t * 2, t, 0.13), mats.darkMetal);
       bot.position.y = -h / 2 - t / 2;
       g.add(bot);
 
-      const left = new THREE.Mesh(new THREE.BoxGeometry(t, h, 0.12), frameMat);
+      const left = new THREE.Mesh(new THREE.BoxGeometry(t, h, 0.11), mats.darkMetal);
       left.position.x = -w / 2 - t / 2;
       g.add(left);
 
-      const right = new THREE.Mesh(new THREE.BoxGeometry(t, h, 0.12), frameMat);
+      const right = new THREE.Mesh(new THREE.BoxGeometry(t, h, 0.11), mats.darkMetal);
       right.position.x = w / 2 + t / 2;
       g.add(right);
 
-      const midV = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.1), frameMat);
+      const midV = new THREE.Mesh(new THREE.BoxGeometry(0.035, h, 0.09), mats.darkMetal);
       g.add(midV);
-
-      const midH = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.1), frameMat);
-      g.add(midH);
-
       return g;
     }
 
-    // Helper: Stylized 3D Tree
+    // Helper: Modern Layered 3D Tree
     function createTree(scale = 1) {
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11 * scale, 0.16 * scale, 1.0 * scale, 12),
-        new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.9 })
+        new THREE.CylinderGeometry(0.09 * scale, 0.14 * scale, 1.15 * scale, 12),
+        new THREE.MeshStandardMaterial({ color: 0x5c3d28, roughness: 0.9 })
       );
-      trunk.position.y = 0.5 * scale;
+      trunk.position.y = 0.56 * scale;
       trunk.castShadow = true;
       tree.add(trunk);
 
-      const foliageMat = new THREE.MeshStandardMaterial({ color: 0x4b943a, roughness: 0.8 });
-      const foliageLightMat = new THREE.MeshStandardMaterial({ color: 0x66ad4c, roughness: 0.8 });
+      const foliageMat = new THREE.MeshStandardMaterial({ color: 0x3f7d3a, roughness: 0.85 });
+      const foliageLightMat = new THREE.MeshStandardMaterial({ color: 0x579c4c, roughness: 0.82 });
 
-      const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.62 * scale, 18, 18), foliageMat);
-      c1.position.set(0, 1.28 * scale, 0);
+      const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.58 * scale, 1), foliageMat);
+      c1.position.set(0, 1.32 * scale, 0);
       c1.castShadow = true;
       tree.add(c1);
 
-      const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.45 * scale, 16, 16), foliageLightMat);
-      c2.position.set(0.32 * scale, 1.48 * scale, 0.18 * scale);
+      const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42 * scale, 1), foliageLightMat);
+      c2.position.set(0.32 * scale, 1.54 * scale, 0.18 * scale);
       c2.castShadow = true;
       tree.add(c2);
 
-      const c3 = new THREE.Mesh(new THREE.SphereGeometry(0.4 * scale, 16, 16), foliageMat);
-      c3.position.set(-0.34 * scale, 1.15 * scale, -0.15 * scale);
+      const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38 * scale, 1), foliageMat);
+      c3.position.set(-0.32 * scale, 1.22 * scale, -0.16 * scale);
       c3.castShadow = true;
       tree.add(c3);
 
       return tree;
     }
 
-    // Shared Paintable Materials
-    const mats = {
-      wall: new THREE.MeshStandardMaterial({ color: 0xe8d5b5, roughness: 0.78 }),
-      roof: new THREE.MeshStandardMaterial({ color: 0xc95b2b, roughness: 0.65 }),
-      wing: new THREE.MeshStandardMaterial({ color: 0x1f4b6e, roughness: 0.7 }),
-      trim: new THREE.MeshStandardMaterial({ color: 0x6e4528, roughness: 0.6 }),
-      grass: new THREE.MeshStandardMaterial({ color: 0x6ab04c, roughness: 0.85 }),
-      soil: new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 0.95 }),
-      whiteTrim: new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: 0.55 }),
-    };
-
-    const activeRoot = new THREE.Group();
-    scene.add(activeRoot);
-    const popTargets = [];
-
     // =========================================================================
-    // 3. MODEL EKSTERIOR RUMAH 3D
+    // 3. MODEL EKSTERIOR RUMAH MODERN 2 LANTAI 3D
     // =========================================================================
     function buildExteriorScene() {
       const g = new THREE.Group();
       popTargets.length = 0;
+      clickableMeshes = [];
 
-      const soilBase = createRoundedBase(7.6, 7.2, 0.65, 0.55, mats.soil);
+      const soilBase = createRoundedBase(7.8, 7.4, 0.65, 0.55, mats.soil);
       soilBase.position.y = -0.62;
       g.add(soilBase);
 
-      const grassTop = createRoundedBase(7.55, 7.15, 0.62, 0.16, mats.grass);
+      const grassTop = createRoundedBase(7.75, 7.35, 0.62, 0.16, mats.grass);
       grassTop.position.y = -0.12;
       g.add(grassTop);
+      tagPart(grassTop, 'grass');
 
-      const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd9dde0, roughness: 0.85 });
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0xcbd0d4, roughness: 0.9 });
       for (let i = 0; i < 4; i++) {
-        const stone = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.42), stoneMat);
-        stone.position.set(0.45, 0.08, 1.45 + i * 0.55);
+        const stone = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 0.44), stoneMat);
+        stone.position.set(1.05, 0.075, 1.55 + i * 0.58);
         stone.receiveShadow = true;
         stone.castShadow = true;
         g.add(stone);
       }
 
-      const wingGroup = new THREE.Group();
-      const wingBody = new THREE.Mesh(new THREE.BoxGeometry(2.65, 3.65, 2.75), mats.wing);
-      wingBody.position.set(-1.15, 1.88, -1.0);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.12, 1.4), mats.trim);
+      deck.position.set(0.0, 0.1, 1.15);
+      deck.receiveShadow = true;
+      deck.castShadow = true;
+      g.add(deck);
+      tagPart(deck, 'trim');
+
+      const wingBody = new THREE.Mesh(new THREE.BoxGeometry(2.9, 3.85, 2.95), mats.wing);
+      wingBody.position.set(-1.15, 1.98, -0.85);
       wingBody.castShadow = true;
       wingBody.receiveShadow = true;
-      wingGroup.add(wingBody);
+      g.add(wingBody);
+      tagPart(wingBody, 'wing');
 
-      const parapet = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.28, 3.0), mats.whiteTrim);
-      parapet.position.set(-1.15, 3.8, -1.0);
-      parapet.castShadow = true;
-      wingGroup.add(parapet);
+      const wingRoof = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.24, 3.55), mats.roof);
+      wingRoof.position.set(-1.15, 3.98, -0.75);
+      wingRoof.castShadow = true;
+      wingRoof.receiveShadow = true;
+      g.add(wingRoof);
+      tagPart(wingRoof, 'roof');
 
-      const wingWin = createWindow(1.5, 0.9, 0xc7e2f5);
-      wingWin.position.set(-1.15, 2.75, 0.39);
-      wingGroup.add(wingWin);
-      g.add(wingGroup);
+      const balcFloor = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.14, 1.05), mats.roof);
+      balcFloor.position.set(-1.15, 2.02, 1.02);
+      balcFloor.castShadow = true;
+      g.add(balcFloor);
+      tagPart(balcFloor, 'roof');
 
-      const mainBody = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.2, 2.85), mats.wall);
-      mainBody.position.set(0.85, 1.15, 0.05);
+      const balcGlass = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.62, 0.04), mats.glass);
+      balcGlass.position.set(-1.15, 2.4, 1.5);
+      g.add(balcGlass);
+      const balcRail = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.05, 0.07), mats.darkMetal);
+      balcRail.position.set(-1.15, 2.72, 1.5);
+      g.add(balcRail);
+
+      const glowWing = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.35), mats.warmLight);
+      glowWing.position.set(-1.15, 2.88, 0.61);
+      g.add(glowWing);
+      const wingWin = createWindow(1.95, 1.4);
+      wingWin.position.set(-1.15, 2.88, 0.64);
+      g.add(wingWin);
+
+      const mainBody = new THREE.Mesh(new THREE.BoxGeometry(3.15, 2.35, 2.85), mats.wall);
+      mainBody.position.set(1.05, 1.24, -0.05);
       mainBody.castShadow = true;
       mainBody.receiveShadow = true;
       g.add(mainBody);
+      tagPart(mainBody, 'wall');
 
-      const gableShape = new THREE.Shape();
-      gableShape.moveTo(-1.55, 0);
-      gableShape.lineTo(1.55, 0);
-      gableShape.lineTo(0, 1.35);
-      gableShape.closePath();
-      const gableGeom = new THREE.ExtrudeGeometry(gableShape, { depth: 2.85, bevelEnabled: false });
-      const gableWall = new THREE.Mesh(gableGeom, mats.wall);
-      gableWall.position.set(0.85, 2.25, -1.375);
-      gableWall.castShadow = true;
-      gableWall.receiveShadow = true;
-      g.add(gableWall);
+      const upperBox = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.75, 2.55), mats.wall);
+      upperBox.position.set(1.25, 3.1, -0.2);
+      upperBox.castShadow = true;
+      upperBox.receiveShadow = true;
+      g.add(upperBox);
+      tagPart(upperBox, 'wall');
 
-      const slopeLen = Math.hypot(1.55, 1.35) + 0.35;
-      const slopeAngle = Math.atan2(1.35, 1.55);
-      const roofLeft = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.16, 3.25), mats.roof);
-      roofLeft.position.set(0.85 - 0.85, 2.95, 0.05);
-      roofLeft.rotation.z = slopeAngle;
-      roofLeft.castShadow = true;
-      g.add(roofLeft);
+      const mainRoof = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.24, 3.35), mats.roof);
+      mainRoof.position.set(1.25, 4.05, -0.05);
+      mainRoof.castShadow = true;
+      mainRoof.receiveShadow = true;
+      g.add(mainRoof);
+      tagPart(mainRoof, 'roof');
 
-      const roofRight = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.16, 3.25), mats.roof);
-      roofRight.position.set(0.85 + 0.85, 2.95, 0.05);
-      roofRight.rotation.z = -slopeAngle;
-      roofRight.castShadow = true;
-      g.add(roofRight);
-
-      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.8, 0.38), new THREE.MeshStandardMaterial({ color: 0x3b4248 }));
-      chimney.position.set(1.6, 3.35, -0.5);
-      chimney.castShadow = true;
-      g.add(chimney);
-
-      const gableWin = createWindow(0.55, 0.52);
-      gableWin.position.set(0.85, 2.72, 1.49);
-      g.add(gableWin);
-
-      const frontWin = createWindow(0.82, 0.88);
-      frontWin.position.set(-0.08, 1.15, 1.49);
-      g.add(frontWin);
-
-      const sideWin = createWindow(0.9, 0.82);
-      sideWin.rotation.y = Math.PI / 2;
-      sideWin.position.set(2.41, 1.15, 0.15);
-      g.add(sideWin);
-
-      const innerRoomGroup = new THREE.Group();
-      const warmGlowMat = new THREE.MeshStandardMaterial({
-        color: 0xffe4b5,
-        emissive: 0xffc971,
-        emissiveIntensity: 0.45,
-        roughness: 0.9
-      });
-      const innerFloorMat = new THREE.MeshStandardMaterial({ color: 0x8b6b4d, roughness: 0.9 });
-      const innerSilMat = new THREE.MeshStandardMaterial({ color: 0x5c4332, roughness: 0.85 });
-
-      const frontGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.82), warmGlowMat);
-      frontGlow.position.set(-0.08, 1.15, 1.44);
-      innerRoomGroup.add(frontGlow);
-
-      const frontSilSofa = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.24, 0.08), innerSilMat);
-      frontSilSofa.position.set(-0.08, 0.92, 1.45);
-      innerRoomGroup.add(frontSilSofa);
-
-      const frontSilTable = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.08), innerFloorMat);
-      frontSilTable.position.set(-0.08, 0.84, 1.46);
-      innerRoomGroup.add(frontSilTable);
-
-      const sideGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.76), warmGlowMat);
-      sideGlow.rotation.y = Math.PI / 2;
-      sideGlow.position.set(2.36, 1.15, 0.15);
-      innerRoomGroup.add(sideGlow);
-
-      const sideSilLamp = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.1, 0.14, 10),
-        new THREE.MeshStandardMaterial({ color: 0xfff3cd, emissive: 0xffb703, emissiveIntensity: 0.6 })
-      );
-      sideSilLamp.position.set(2.37, 1.38, 0.15);
-      innerRoomGroup.add(sideSilLamp);
-
-      const wingGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.82), warmGlowMat);
-      wingGlow.position.set(-1.15, 2.75, 0.34);
-      innerRoomGroup.add(wingGlow);
-
-      const wingSilShelf = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.08), innerSilMat);
-      wingSilShelf.position.set(-1.15, 2.52, 0.35);
-      innerRoomGroup.add(wingSilShelf);
-
-      const gableGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.49, 0.46), warmGlowMat);
-      gableGlow.position.set(0.85, 2.72, 1.44);
-      innerRoomGroup.add(gableGlow);
-
-      g.add(innerRoomGroup);
-
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.35, 0.08), mats.trim);
-      door.position.set(1.15, 0.72, 1.49);
-      g.add(door);
-
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfcd34d, metalness: 0.7, roughness: 0.2 }));
-      knob.position.set(1.4, 0.72, 1.56);
-      g.add(knob);
-
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.1, 0.85), mats.trim);
-      canopy.position.set(1.15, 1.55, 1.82);
-      canopy.rotation.x = 0.22;
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.14, 1.15), mats.roof);
+      canopy.position.set(1.05, 2.15, 1.68);
       canopy.castShadow = true;
       g.add(canopy);
+      tagPart(canopy, 'roof');
 
-      [-0.52, 0.52].forEach(ox => {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.48, 8), mats.whiteTrim);
-        post.position.set(1.15 + ox, 0.78, 2.15);
-        post.castShadow = true;
-        g.add(post);
+      [-0.55, 0.55].forEach(lx => {
+        const led = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 12), mats.warmLight);
+        led.position.set(1.05 + lx, 2.07, 1.68);
+        g.add(led);
       });
 
+      const slatGroup = new THREE.Group();
+      for (let i = 0; i < 6; i++) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.25, 0.14), mats.trim);
+        slat.position.set(-0.32 + i * 0.16, 1.24, 1.38);
+        slat.castShadow = true;
+        slatGroup.add(slat);
+      }
+      g.add(slatGroup);
+      tagPart(slatGroup, 'trim');
+
+      const glowFront = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.45), mats.warmLight);
+      glowFront.position.set(-1.15, 1.15, 0.61);
+      g.add(glowFront);
+      const frontWin = createWindow(1.6, 1.5);
+      frontWin.position.set(-1.15, 1.15, 0.64);
+      g.add(frontWin);
+
+      const glowUpR = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.05), mats.warmLight);
+      glowUpR.position.set(1.3, 3.12, 1.06);
+      g.add(glowUpR);
+      const upRWin = createWindow(1.5, 1.1);
+      upRWin.position.set(1.3, 3.12, 1.09);
+      g.add(upRWin);
+
+      const sideGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.3), mats.warmLight);
+      sideGlow.rotation.y = Math.PI / 2;
+      sideGlow.position.set(2.61, 1.2, -0.05);
+      g.add(sideGlow);
+      const sideWin = createWindow(1.2, 1.35);
+      sideWin.rotation.y = Math.PI / 2;
+      sideWin.position.set(2.64, 1.2, -0.05);
+      g.add(sideWin);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.82, 0.1), mats.trim);
+      door.position.set(1.15, 1.05, 1.38);
+      door.castShadow = true;
+      g.add(door);
+      tagPart(door, 'trim');
+
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.72, 10), mats.brass);
+      handle.position.set(0.84, 1.08, 1.46);
+      g.add(handle);
+
+      [0.45, 1.85].forEach(sx => {
+        const boxLamp = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.24, 0.1), mats.darkMetal);
+        boxLamp.position.set(sx, 1.35, 1.42);
+        g.add(boxLamp);
+        const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.08), mats.warmLight);
+        bulb.position.set(sx, 1.22, 1.42);
+        g.add(bulb);
+      });
+
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.05, 0.12), mats.darkMetal);
+      col.position.set(2.16, 1.12, 2.12);
+      col.castShadow = true;
+      g.add(col);
+
       [
-        { x: -2.85, z: 1.5, s: 1.05 },
-        { x: -2.95, z: -0.9, s: 0.82 },
-        { x: 3.0, z: -1.65, s: 1.12 },
-        { x: 2.95, z: 1.45, s: 0.72 },
+        { x: -3.05, z: 1.55, s: 1.05 },
+        { x: -3.05, z: -1.1, s: 0.88 },
+        { x: 3.1, z: -1.65, s: 1.12 },
+        { x: 3.05, z: 1.55, s: 0.76 },
       ].forEach(p => {
         const t = createTree(p.s);
         t.position.set(p.x, 0.04, p.z);
@@ -835,18 +920,18 @@
         popTargets.push(t);
       });
 
-      const bushMat = new THREE.MeshStandardMaterial({ color: 0x3d8a32, roughness: 0.85 });
-      [[-2.1, 2.4, 0.28], [2.4, 2.3, 0.25], [-1.7, 1.55, 0.22]].forEach(([x, z, r]) => {
-        const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), bushMat);
-        b.position.set(x, r * 0.8, z);
+      const bushMat = new THREE.MeshStandardMaterial({ color: 0x3b7d31, roughness: 0.9 });
+      [[-2.35, 2.35, 0.28], [2.45, 2.35, 0.25], [-2.05, 1.55, 0.22], [-1.6, 2.05, 0.2]].forEach(([x, z, r]) => {
+        const b = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), bushMat);
+        b.position.set(x, r * 0.75, z);
         b.castShadow = true;
         g.add(b);
         popTargets.push(b);
       });
 
       const can = createPaintCan(0xdc2626, 0xef4444);
-      can.scale.setScalar(0.78);
-      can.position.set(-1.5, 0.06, 2.65);
+      can.scale.setScalar(0.72);
+      can.position.set(-1.35, 0.06, 2.65);
       g.add(can);
       popTargets.push(can);
 
@@ -854,11 +939,12 @@
     }
 
     // =========================================================================
-    // 4. MODEL 4 RUANGAN ISOMETRIK 3D (Netral, Bahari, Tropis, Etnik)
+    // 4. MODEL 4 RUANGAN ISOMETRIK 3D (Furnitur Lebih Realistis & Berlekuk)
     // =========================================================================
     function buildInteriorScene(type) {
       const g = new THREE.Group();
       popTargets.length = 0;
+      clickableMeshes = [];
 
       const std = (color, roughness = 0.75, metalness = 0.05, extra = {}) =>
         new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
@@ -868,6 +954,13 @@
         m.position.set(x, y, z);
         m.castShadow = cast;
         m.receiveShadow = receive;
+        parent.add(m);
+        return m;
+      };
+
+      const addRound = (parent, w, h, d, r, x, y, z, mat) => {
+        const m = createRoundedBox(w, h, d, r, mat);
+        m.position.set(x, y, z);
         parent.add(m);
         return m;
       };
@@ -883,23 +976,24 @@
 
       const makeIndoorPlant = (scale = 1, potColor = 0xe7e0d4, leafColor = 0x3f7d4c) => {
         const p = new THREE.Group();
-        addCyl(p, 0.24 * scale, 0.17 * scale, 0.36 * scale, 16, 0, 0.18 * scale, 0, std(potColor, 0.65));
+        addCyl(p, 0.24 * scale, 0.17 * scale, 0.36 * scale, 18, 0, 0.18 * scale, 0, std(potColor, 0.55));
+        addCyl(p, 0.25 * scale, 0.25 * scale, 0.04 * scale, 18, 0, 0.35 * scale, 0, std(potColor, 0.5));
         addCyl(p, 0.21 * scale, 0.21 * scale, 0.04 * scale, 16, 0, 0.35 * scale, 0, std(0x4b3621, 0.95));
-        const leafMat = std(leafColor, 0.6);
-        const leafMat2 = std(leafColor + 0x10180a, 0.6);
-        for (let i = 0; i < 6; i++) {
-          const ang = (i / 6) * Math.PI * 2;
+        const leafMat = std(leafColor, 0.55);
+        const leafMat2 = std(leafColor + 0x10180a, 0.55);
+        for (let i = 0; i < 7; i++) {
+          const ang = (i / 7) * Math.PI * 2;
           const stem = new THREE.Group();
           stem.position.set(0, 0.36 * scale, 0);
           stem.rotation.y = ang;
-          const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.015 * scale, 0.02 * scale, 0.48 * scale, 6), leafMat);
-          stick.position.set(0, 0.2 * scale, 0.12 * scale);
-          stick.rotation.x = 0.55;
+          const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.013 * scale, 0.02 * scale, 0.52 * scale, 6), leafMat);
+          stick.position.set(0, 0.22 * scale, 0.12 * scale);
+          stick.rotation.x = 0.5;
           stem.add(stick);
           const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.18 * scale, 12, 10), i % 2 ? leafMat : leafMat2);
-          leaf.scale.set(0.85, 0.25, 1.35);
-          leaf.position.set(0, 0.42 * scale, 0.26 * scale);
-          leaf.rotation.x = 0.35;
+          leaf.scale.set(0.85, 0.2, 1.4);
+          leaf.position.set(0, 0.44 * scale, 0.28 * scale);
+          leaf.rotation.x = 0.38;
           leaf.castShadow = true;
           stem.add(leaf);
           p.add(stem);
@@ -909,7 +1003,7 @@
 
       const makePainting = (w, h, frameColor, bgColor, accentColor) => {
         const f = new THREE.Group();
-        addBox(f, w + 0.12, h + 0.12, 0.07, 0, 0, 0, std(frameColor, 0.5));
+        addBox(f, w + 0.12, h + 0.12, 0.07, 0, 0, 0, std(frameColor, 0.45));
         addBox(f, w, h, 0.08, 0, 0, 0.01, std(bgColor, 0.85), false);
         const art = new THREE.Mesh(new THREE.CircleGeometry(Math.min(w, h) * 0.26, 20), std(accentColor, 0.8));
         art.position.set(-w * 0.08, h * 0.05, 0.055);
@@ -918,14 +1012,19 @@
         return f;
       };
 
-      const woodBaseMat = std(0x5c4636, 0.88);
+      const woodBaseMat = std(0x5c4636, 0.85, 0.02, { bumpMap: woodBump, bumpScale: 0.03 });
       const moldingMat = mats.whiteTrim;
       const plinthBase = addBox(g, 5.9, 0.32, 5.9, 0, -0.26, 0, woodBaseMat);
       plinthBase.castShadow = true;
 
-      addBox(g, 5.8, 0.22, 5.8, 0, 0.01, 0, mats.grass, false, true);
-      addBox(g, 0.24, 3.25, 5.8, -2.78, 1.74, 0, mats.wall);
-      addBox(g, 5.8, 3.25, 0.24, 0, 1.74, -2.78, mats.wing);
+      const floorMesh = addBox(g, 5.8, 0.22, 5.8, 0, 0.01, 0, mats.grass, false, true);
+      tagPart(floorMesh, 'grass');
+
+      const leftWall = addBox(g, 0.24, 3.25, 5.8, -2.78, 1.74, 0, mats.wall);
+      tagPart(leftWall, 'wall');
+
+      const rightWall = addBox(g, 5.8, 3.25, 0.24, 0, 1.74, -2.78, mats.wing);
+      tagPart(rightWall, 'wing');
 
       addBox(g, 0.06, 0.22, 5.6, -2.63, 0.23, 0.05, moldingMat, false);
       addBox(g, 5.6, 0.22, 0.06, 0.05, 0.23, -2.63, moldingMat, false);
@@ -934,64 +1033,83 @@
       addBox(g, 5.88, 0.14, 0.34, 0, 3.38, -2.75, moldingMat);
 
       if (type === 'netral') {
+        // Karpet rajut berlapis lembut
         const rug = new THREE.Group();
-        addBox(rug, 3.6, 0.04, 2.75, 0.35, 0.14, 0.35, std(0xd8cebe, 0.95), false);
-        addBox(rug, 3.35, 0.045, 2.5, 0.35, 0.145, 0.35, std(0xeee8de, 0.95), false);
+        addRound(rug, 3.7, 0.04, 2.8, 0.12, 0.35, 0.135, 0.35, std(0xd8cebe, 0.96, 0, { bumpMap: fabricBump, bumpScale: 0.02 }));
+        addRound(rug, 3.35, 0.045, 2.45, 0.1, 0.35, 0.14, 0.35, std(0xf2ece2, 0.96, 0, { bumpMap: fabricBump, bumpScale: 0.02 }));
         g.add(rug);
 
+        // Sofa modern realistis dengan dudukan terpisah & sandaran empuk
         const sofa = new THREE.Group();
-        addBox(sofa, 2.65, 0.22, 1.05, 0.35, 0.32, -1.7, std(0x9b8267, 0.8));
-        addBox(sofa, 2.65, 0.34, 1.02, 0.35, 0.56, -1.7, mats.trim);
-        addBox(sofa, 2.65, 0.62, 0.26, 0.35, 0.94, -2.1, mats.trim);
-        addBox(sofa, 0.22, 0.58, 1.04, -0.87, 0.72, -1.7, mats.trim);
-        addBox(sofa, 0.22, 0.58, 1.04, 1.57, 0.72, -1.7, mats.trim);
+        addBox(sofa, 2.68, 0.14, 1.02, 0.35, 0.26, -1.7, std(0x6e5239, 0.65, 0, { bumpMap: woodBump, bumpScale: 0.025 }));
+        // 3 bantalan duduk empuk
+        addRound(sofa, 0.78, 0.24, 0.92, 0.08, -0.45, 0.44, -1.66, mats.trim);
+        addRound(sofa, 0.78, 0.24, 0.92, 0.08, 0.35, 0.44, -1.66, mats.trim);
+        addRound(sofa, 0.78, 0.24, 0.92, 0.08, 1.15, 0.44, -1.66, mats.trim);
+        // Sandaran punggung + lengan sofa bulat
+        addRound(sofa, 2.62, 0.58, 0.28, 0.1, 0.35, 0.86, -2.08, mats.trim);
+        addRound(sofa, 0.24, 0.52, 1.02, 0.09, -0.92, 0.58, -1.68, mats.trim);
+        addRound(sofa, 0.24, 0.52, 1.02, 0.09, 1.62, 0.58, -1.68, mats.trim);
 
-        const c1 = addBox(sofa, 0.48, 0.44, 0.16, -0.45, 0.92, -1.86, std(0xf5f0e8, 0.9));
-        c1.rotation.z = 0.08;
-        const c2 = addBox(sofa, 0.42, 0.38, 0.15, 0.0, 0.89, -1.84, std(0xc9b9a6, 0.9));
-        c2.rotation.z = -0.06;
-        const c3 = addBox(sofa, 0.48, 0.44, 0.16, 1.12, 0.92, -1.86, std(0xe5d8c8, 0.9));
-        c3.rotation.z = -0.1;
+        // Bantal dekoratif miring alami
+        const c1 = addRound(sofa, 0.42, 0.42, 0.14, 0.08, -0.52, 0.8, -1.86, std(0xf5f0e8, 0.95));
+        c1.rotation.set(-0.2, 0.18, 0.12);
+        const c2 = addRound(sofa, 0.38, 0.36, 0.13, 0.08, 0.05, 0.77, -1.85, std(0xc9b9a6, 0.95));
+        c2.rotation.set(-0.22, -0.1, -0.06);
+        const c3 = addRound(sofa, 0.42, 0.42, 0.14, 0.08, 1.18, 0.8, -1.86, std(0xe5d8c8, 0.95));
+        c3.rotation.set(-0.2, -0.22, -0.12);
 
-        [[-0.85, -1.28], [1.55, -1.28], [-0.85, -2.1], [1.55, -2.1]].forEach(([x, z]) => {
-          addCyl(sofa, 0.04, 0.025, 0.22, 8, x, 0.21, z, std(0x6e5239, 0.7));
+        [[-0.86, -1.28], [1.56, -1.28], [-0.86, -2.1], [1.56, -2.1]].forEach(([x, z]) => {
+          addCyl(sofa, 0.04, 0.02, 0.22, 10, x, 0.18, z, mats.brass);
         });
         g.add(sofa);
+        tagPart(sofa, 'trim');
         popTargets.push(sofa);
 
+        // Meja kopi marmer & kayu bundar modern
         const table = new THREE.Group();
-        addCyl(table, 0.68, 0.68, 0.07, 28, 0.35, 0.62, 0.15, std(0xd9c3a7, 0.6));
-        addCyl(table, 0.52, 0.52, 0.05, 24, 0.35, 0.38, 0.15, std(0xc2a989, 0.65));
-        for (let i = 0; i < 3; i++) {
-          const a = (i / 3) * Math.PI * 2;
-          addCyl(table, 0.032, 0.024, 0.48, 8, 0.35 + Math.cos(a) * 0.4, 0.36, 0.15 + Math.sin(a) * 0.4, std(0x7c5c40, 0.7));
+        addCyl(table, 0.7, 0.7, 0.06, 32, 0.35, 0.6, 0.15, std(0xf2eee7, 0.35, 0.05));
+        addCyl(table, 0.72, 0.72, 0.04, 32, 0.35, 0.56, 0.15, mats.brass);
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + 0.4;
+          addCyl(table, 0.026, 0.018, 0.44, 10, 0.35 + Math.cos(a) * 0.42, 0.34, 0.15 + Math.sin(a) * 0.42, std(0x6e5239, 0.6));
         }
-        addCyl(table, 0.08, 0.11, 0.24, 16, 0.15, 0.77, 0.05, std(0xf2ede4, 0.5));
-        addBox(table, 0.34, 0.06, 0.25, 0.55, 0.69, 0.28, std(0xb5a491, 0.7));
-        addBox(table, 0.28, 0.05, 0.21, 0.55, 0.74, 0.28, std(0xede6dc, 0.7));
+        // Vas keramik & buku
+        addCyl(table, 0.07, 0.11, 0.24, 18, 0.12, 0.75, 0.05, std(0xf2ede4, 0.4));
+        addCyl(table, 0.035, 0.07, 0.08, 16, 0.12, 0.89, 0.05, std(0xf2ede4, 0.4));
+        addRound(table, 0.36, 0.045, 0.26, 0.01, 0.55, 0.66, 0.25, std(0x8a7d70, 0.7));
+        addRound(table, 0.3, 0.04, 0.22, 0.01, 0.55, 0.7, 0.25, std(0xede6dc, 0.7));
         g.add(table);
         popTargets.push(table);
 
+        // Lampu lantai modern melengkung
         const lamp = new THREE.Group();
-        addCyl(lamp, 0.22, 0.24, 0.06, 20, -1.9, 0.15, -1.9, std(0x8a7259, 0.5));
-        addCyl(lamp, 0.03, 0.035, 2.05, 10, -1.9, 1.18, -1.9, std(0x4b3b2c, 0.5));
-        addCyl(lamp, 0.22, 0.34, 0.42, 20, -1.9, 2.22, -1.9, std(0xfff4d6, 0.6, 0, { emissive: 0xffd98a, emissiveIntensity: 0.42 }));
+        addCyl(lamp, 0.24, 0.26, 0.06, 24, -1.9, 0.15, -1.9, std(0x4a4540, 0.45, 0.3));
+        addCyl(lamp, 0.026, 0.03, 2.05, 12, -1.9, 1.18, -1.9, mats.brass);
+        addCyl(lamp, 0.22, 0.34, 0.4, 24, -1.9, 2.22, -1.9, std(0xfff4d6, 0.6, 0, { emissive: 0xffd98a, emissiveIntensity: 0.45 }));
         g.add(lamp);
         popTargets.push(lamp);
 
+        // Credenza kayu minimalis dengan handle kuningan
         const credenza = new THREE.Group();
-        addBox(credenza, 0.62, 0.52, 1.75, -2.28, 0.52, 1.0, std(0xd8c3a5, 0.7));
-        addBox(credenza, 0.65, 0.05, 1.8, -2.28, 0.79, 1.0, std(0xf4efe6, 0.6));
-        addCyl(credenza, 0.09, 0.12, 0.28, 16, -2.28, 0.95, 0.55, std(0xb59b82, 0.5));
+        addRound(credenza, 0.62, 0.54, 1.8, 0.04, -2.28, 0.54, 1.0, std(0xc8ad8d, 0.68, 0, { bumpMap: woodBump, bumpScale: 0.03 }));
+        addBox(credenza, 0.64, 0.045, 1.84, -2.28, 0.83, 1.0, std(0xf4efe6, 0.4));
+        [-0.45, 0.45].forEach(oz => {
+          addBox(credenza, 0.03, 0.04, 0.22, -1.96, 0.56, 1.0 + oz, mats.brass, false);
+        });
+        [0.25, 1.75].forEach(lz => {
+          addCyl(credenza, 0.03, 0.02, 0.26, 8, -2.1, 0.22, lz, mats.darkMetal);
+        });
+        addCyl(credenza, 0.09, 0.12, 0.28, 18, -2.28, 0.99, 0.55, std(0xb59b82, 0.45));
         g.add(credenza);
         popTargets.push(credenza);
 
-        const win = createWindow(1.45, 1.25, 0xe8f1f8);
+        const win = createWindow(1.45, 1.25);
         win.rotation.y = Math.PI / 2;
         win.position.set(-2.62, 1.95, -0.3);
         g.add(win);
-        addBox(g, 0.12, 1.95, 0.32, -2.54, 1.8, -1.18, std(0xf6f3ec, 0.95), false);
-        addBox(g, 0.12, 1.95, 0.32, -2.54, 1.8, 0.58, std(0xf6f3ec, 0.95), false);
+        addRound(g, 0.12, 1.95, 0.34, 0.04, -2.54, 1.8, -1.18, std(0xf6f3ec, 0.95));
+        addRound(g, 0.12, 1.95, 0.34, 0.04, -2.54, 1.8, 0.58, std(0xf6f3ec, 0.95));
 
         const pRight1 = makePainting(0.85, 1.05, 0x8b6c4e, 0xf7f3ec, 0xc4b097);
         pRight1.position.set(-0.2, 2.15, -2.62);
@@ -1006,38 +1124,43 @@
         popTargets.push(plant);
 
       } else if (type === 'bahari') {
-        addCyl(g, 1.45, 1.45, 0.04, 32, -0.5, 0.14, 0.45, std(0xe5dbc8, 0.95), false);
-        addCyl(g, 1.25, 1.25, 0.045, 32, -0.5, 0.145, 0.45, std(0xf0e9dc, 0.95), false);
+        addCyl(g, 1.5, 1.5, 0.035, 36, -0.5, 0.135, 0.45, std(0xe5dbc8, 0.96), false);
+        addCyl(g, 1.28, 1.28, 0.04, 36, -0.5, 0.14, 0.45, std(0xf2ece1, 0.96), false);
 
+        // Ranjang modern empuk dengan headboard panel & selimut terlipat
         const bed = new THREE.Group();
-        addBox(bed, 2.42, 0.34, 2.85, 0.15, 0.32, -0.95, std(0xf4f6f8, 0.5));
-        addBox(bed, 2.28, 0.28, 2.7, 0.15, 0.6, -0.95, std(0xfdfefe, 0.85));
-        addBox(bed, 2.34, 0.32, 1.65, 0.15, 0.62, -0.38, mats.trim);
-        addBox(bed, 2.36, 0.12, 0.38, 0.15, 0.78, -1.08, std(0xe3edf2, 0.85));
-        addBox(bed, 2.52, 1.15, 0.2, 0.15, 0.92, -2.35, mats.trim);
+        addRound(bed, 2.48, 0.32, 2.9, 0.06, 0.15, 0.3, -0.95, std(0xe9edf0, 0.6));
+        addRound(bed, 2.32, 0.28, 2.74, 0.09, 0.15, 0.58, -0.95, std(0xfdfefe, 0.88));
+        // Selimut bedcover tebal bertekstur
+        addRound(bed, 2.38, 0.3, 1.65, 0.1, 0.15, 0.62, -0.36, mats.trim);
+        addRound(bed, 2.4, 0.14, 0.42, 0.06, 0.15, 0.77, -1.06, std(0xe3edf2, 0.88));
+        // Headboard empuk bersegmen
+        addRound(bed, 2.58, 1.18, 0.22, 0.09, 0.15, 0.92, -2.36, mats.trim);
         [-0.45, 0.75].forEach(bx => {
-          const bp1 = addBox(bed, 0.82, 0.28, 0.42, bx, 0.86, -1.96, std(0xf7fafc, 0.9));
-          bp1.rotation.x = 0.25;
-          const bp2 = addBox(bed, 0.58, 0.24, 0.3, bx, 0.84, -1.68, std(0x6389a2, 0.85));
-          bp2.rotation.x = 0.25;
+          const bp1 = addRound(bed, 0.82, 0.28, 0.42, 0.1, bx, 0.84, -1.96, std(0xf7fafc, 0.95));
+          bp1.rotation.x = 0.28;
+          const bp2 = addRound(bed, 0.56, 0.24, 0.3, 0.09, bx, 0.82, -1.66, std(0x6389a2, 0.9));
+          bp2.rotation.x = 0.32;
         });
         g.add(bed);
+        tagPart(bed, 'trim');
         popTargets.push(bed);
 
         const bench = new THREE.Group();
-        addBox(bench, 1.8, 0.16, 0.48, 0.15, 0.5, 0.88, std(0xd8c3a5, 0.7));
+        addRound(bench, 1.82, 0.16, 0.5, 0.06, 0.15, 0.48, 0.88, std(0xd8c3a5, 0.75));
         [[-0.68, 0.88], [0.98, 0.88]].forEach(([x, z]) => {
-          addBox(bench, 0.1, 0.36, 0.38, x, 0.28, z, std(0xf5f5f5, 0.5));
+          addCyl(bench, 0.04, 0.03, 0.36, 10, x, 0.26, z, mats.darkMetal);
         });
         g.add(bench);
         popTargets.push(bench);
 
         [-1.48, 1.78].forEach(nx => {
           const ns = new THREE.Group();
-          addBox(ns, 0.62, 0.56, 0.58, nx, 0.42, -2.05, std(0xf2f4f6, 0.55));
-          addBox(ns, 0.56, 0.2, 0.04, nx, 0.52, -1.75, std(0xdbe4ea, 0.5), false);
-          addCyl(ns, 0.1, 0.13, 0.22, 16, nx, 0.8, -2.05, std(0x4b7794, 0.45));
-          addCyl(ns, 0.14, 0.22, 0.24, 16, nx, 1.02, -2.05, std(0xfff5dc, 0.6, 0, { emissive: 0xffe4a8, emissiveIntensity: 0.4 }));
+          addRound(ns, 0.62, 0.56, 0.56, 0.04, nx, 0.42, -2.05, std(0xf2f4f6, 0.55));
+          addBox(ns, 0.52, 0.18, 0.03, nx, 0.52, -1.75, std(0xdbe4ea, 0.5), false);
+          addBox(ns, 0.14, 0.03, 0.03, nx, 0.52, -1.72, mats.brass, false);
+          addCyl(ns, 0.1, 0.13, 0.22, 18, nx, 0.8, -2.05, std(0x4b7794, 0.45));
+          addCyl(ns, 0.14, 0.22, 0.24, 18, nx, 1.02, -2.05, std(0xfff5dc, 0.6, 0, { emissive: 0xffe4a8, emissiveIntensity: 0.45 }));
           g.add(ns);
           popTargets.push(ns);
         });
@@ -1053,9 +1176,9 @@
         g.add(porthole);
 
         const dresser = new THREE.Group();
-        addBox(dresser, 0.6, 0.78, 1.6, -2.3, 0.52, 0.9, std(0xf2f5f7, 0.55));
+        addRound(dresser, 0.6, 0.78, 1.6, 0.04, -2.3, 0.52, 0.9, std(0xf2f5f7, 0.55));
         addBox(dresser, 0.64, 0.05, 1.64, -2.3, 0.92, 0.9, std(0xd8c3a5, 0.6));
-        addCyl(dresser, 0.1, 0.14, 0.24, 16, -2.3, 1.06, 0.65, std(0x7fb2cc, 0.4));
+        addCyl(dresser, 0.1, 0.14, 0.24, 18, -2.3, 1.06, 0.65, std(0x7fb2cc, 0.4));
         g.add(dresser);
         popTargets.push(dresser);
 
@@ -1070,30 +1193,33 @@
         popTargets.push(plant);
 
       } else if (type === 'tropis') {
-        addCyl(g, 1.65, 1.65, 0.045, 36, 0.1, 0.14, 0.2, std(0xd2c09a, 0.92), false);
-        addCyl(g, 1.25, 1.25, 0.05, 36, 0.1, 0.145, 0.2, std(0xbfa87a, 0.92), false);
+        addCyl(g, 1.68, 1.68, 0.04, 36, 0.1, 0.135, 0.2, std(0xd2c09a, 0.94), false);
+        addCyl(g, 1.28, 1.28, 0.045, 36, 0.1, 0.14, 0.2, std(0xbfa87a, 0.94), false);
 
         const slats = new THREE.Group();
         for (let i = 0; i < 8; i++) {
-          addBox(slats, 0.1, 2.65, 0.12, -2.35, 1.45, -1.9 + i * 0.24, mats.trim);
+          addRound(slats, 0.09, 2.65, 0.12, 0.02, -2.35, 1.45, -1.9 + i * 0.24, mats.trim);
         }
         g.add(slats);
+        tagPart(slats, 'trim');
         popTargets.push(slats);
 
-        const winR = createWindow(2.5, 1.55, 0xdcf2e4);
+        const winR = createWindow(2.5, 1.55);
         winR.position.set(0.35, 1.9, -2.62);
         g.add(winR);
 
+        // Kursi rotan/kayu tropis dengan bantalan bulat lembut
         const makeRattanChair = (x, z, rotY) => {
           const ch = new THREE.Group();
           ch.position.set(x, 0.12, z);
           ch.rotation.y = rotY;
-          addBox(ch, 0.92, 0.16, 0.88, 0, 0.34, 0, std(0xa47148, 0.7));
-          addBox(ch, 0.82, 0.16, 0.78, 0, 0.48, 0.02, std(0xf2efe9, 0.9));
-          addBox(ch, 0.88, 0.56, 0.14, 0, 0.68, -0.36, std(0x8e5f3b, 0.75));
-          addBox(ch, 0.68, 0.36, 0.14, 0, 0.68, -0.22, std(0x7fa88e, 0.9));
+          addRound(ch, 0.94, 0.14, 0.88, 0.05, 0, 0.34, 0, std(0x9a683f, 0.7, 0, { bumpMap: woodBump, bumpScale: 0.02 }));
+          addRound(ch, 0.84, 0.18, 0.8, 0.08, 0, 0.48, 0.02, std(0xf2efe9, 0.92));
+          addRound(ch, 0.9, 0.56, 0.14, 0.06, 0, 0.68, -0.36, std(0x8e5f3b, 0.72));
+          const cushion = addRound(ch, 0.68, 0.38, 0.16, 0.08, 0, 0.68, -0.22, std(0x7fa88e, 0.92));
+          cushion.rotation.x = -0.18;
           [[-0.38, 0.34], [0.38, 0.34], [-0.38, -0.34], [0.38, -0.34]].forEach(([lx, lz]) => {
-            addCyl(ch, 0.035, 0.025, 0.34, 8, lx, 0.17, lz, std(0x6f4518, 0.7));
+            addCyl(ch, 0.032, 0.022, 0.34, 10, lx, 0.17, lz, std(0x6f4518, 0.7));
           });
           return ch;
         };
@@ -1106,10 +1232,10 @@
         popTargets.push(ch2);
 
         const table = new THREE.Group();
-        addCyl(table, 0.52, 0.52, 0.06, 24, 0.15, 0.58, 0.2, std(0x8d5524, 0.65));
-        addCyl(table, 0.12, 0.22, 0.45, 16, 0.15, 0.34, 0.2, std(0x704214, 0.7));
-        addCyl(table, 0.09, 0.12, 0.18, 16, 0.04, 0.7, 0.16, std(0xf2efe6, 0.4));
-        addCyl(table, 0.05, 0.04, 0.08, 12, 0.28, 0.65, 0.28, std(0xebe5d5, 0.4));
+        addCyl(table, 0.54, 0.54, 0.06, 28, 0.15, 0.58, 0.2, std(0x8d5524, 0.62, 0, { bumpMap: woodBump, bumpScale: 0.02 }));
+        addCyl(table, 0.12, 0.24, 0.45, 20, 0.15, 0.34, 0.2, std(0x704214, 0.7));
+        addCyl(table, 0.08, 0.12, 0.18, 18, 0.04, 0.7, 0.16, std(0xf2efe6, 0.4));
+        addCyl(table, 0.05, 0.04, 0.08, 14, 0.28, 0.65, 0.28, std(0xebe5d5, 0.4));
         g.add(table);
         popTargets.push(table);
 
@@ -1134,44 +1260,47 @@
         g.add(tropArt);
 
       } else {
-        addBox(g, 3.85, 0.04, 2.6, 0.15, 0.14, 0.45, std(0x5a2f16, 0.95), false);
-        addBox(g, 3.45, 0.045, 2.2, 0.15, 0.145, 0.45, mats.trim, false);
-        addBox(g, 2.65, 0.05, 1.5, 0.15, 0.15, 0.45, std(0xd4984a, 0.95), false);
+        // Karpet etnik berlapis
+        addRound(g, 3.85, 0.04, 2.6, 0.08, 0.15, 0.135, 0.45, std(0x5a2f16, 0.96));
+        const rugMain = addRound(g, 3.45, 0.045, 2.2, 0.07, 0.15, 0.14, 0.45, mats.trim);
+        tagPart(rugMain, 'trim');
+        addRound(g, 2.65, 0.05, 1.5, 0.06, 0.15, 0.145, 0.45, std(0xd4984a, 0.96));
 
+        // Bangku kayu jati ukir modern + bantal tenun empuk
         const bench = new THREE.Group();
-        addBox(bench, 2.8, 0.24, 0.95, 0.2, 0.4, -1.65, std(0x5e3418, 0.72));
-        addBox(bench, 2.6, 0.16, 0.82, 0.2, 0.56, -1.62, std(0xeedcc4, 0.9));
-        addBox(bench, 2.8, 0.72, 0.16, 0.2, 0.92, -2.08, std(0x5e3418, 0.72));
+        addRound(bench, 2.84, 0.22, 0.98, 0.05, 0.2, 0.38, -1.65, std(0x5e3418, 0.68, 0, { bumpMap: woodBump, bumpScale: 0.03 }));
+        addRound(bench, 2.64, 0.2, 0.84, 0.08, 0.2, 0.56, -1.62, std(0xeedcc4, 0.92));
+        addRound(bench, 2.84, 0.72, 0.16, 0.06, 0.2, 0.92, -2.08, std(0x5e3418, 0.68, 0, { bumpMap: woodBump, bumpScale: 0.03 }));
         [-0.75, 0.2, 1.15].forEach((bx, idx) => {
           const bCol = idx === 1 ? 0xce7334 : 0xa5754f;
-          const b = addBox(bench, 0.52, 0.42, 0.16, bx, 0.82, -1.86, std(bCol, 0.9));
-          b.rotation.z = idx === 0 ? 0.1 : idx === 2 ? -0.1 : 0;
+          const b = addRound(bench, 0.5, 0.42, 0.15, 0.08, bx, 0.82, -1.86, std(bCol, 0.92));
+          b.rotation.set(-0.18, 0, idx === 0 ? 0.1 : idx === 2 ? -0.1 : 0);
         });
         g.add(bench);
         popTargets.push(bench);
 
         const lowTable = new THREE.Group();
-        addBox(lowTable, 1.75, 0.1, 0.95, 0.2, 0.48, 0.35, std(0x6c3d1e, 0.65));
+        addRound(lowTable, 1.78, 0.1, 0.98, 0.04, 0.2, 0.48, 0.35, std(0x6c3d1e, 0.62, 0, { bumpMap: woodBump, bumpScale: 0.03 }));
         [[-0.55, 0.0], [0.95, 0.0], [-0.55, 0.7], [0.95, 0.7]].forEach(([x, z]) => {
-          addBox(lowTable, 0.12, 0.32, 0.12, x, 0.28, z, std(0x4a2811, 0.7));
+          addCyl(lowTable, 0.055, 0.04, 0.32, 10, x, 0.28, z, std(0x4a2811, 0.7));
         });
         addBox(lowTable, 0.65, 0.04, 0.45, 0.2, 0.55, 0.35, std(0xb87b42, 0.5));
-        addCyl(lowTable, 0.08, 0.12, 0.2, 16, 0.05, 0.66, 0.35, std(0x9a4b25, 0.4));
-        addCyl(lowTable, 0.05, 0.04, 0.09, 12, 0.35, 0.61, 0.35, std(0xd4984a, 0.4));
+        addCyl(lowTable, 0.08, 0.12, 0.2, 18, 0.05, 0.66, 0.35, std(0x9a4b25, 0.4));
+        addCyl(lowTable, 0.05, 0.04, 0.09, 14, 0.35, 0.61, 0.35, std(0xd4984a, 0.35, 0.4));
         g.add(lowTable);
         popTargets.push(lowTable);
 
         const vase = new THREE.Group();
-        addCyl(vase, 0.2, 0.34, 0.98, 20, -1.85, 0.61, -1.65, std(0xbc6c25, 0.6));
-        addCyl(vase, 0.24, 0.18, 0.18, 20, -1.85, 1.15, -1.65, std(0x9c551c, 0.6));
-        addCyl(vase, 0.14, 0.22, 0.56, 16, -1.35, 0.4, -1.78, std(0x7a4220, 0.65));
+        addCyl(vase, 0.2, 0.34, 0.98, 22, -1.85, 0.61, -1.65, std(0xbc6c25, 0.55));
+        addCyl(vase, 0.24, 0.18, 0.18, 22, -1.85, 1.15, -1.65, std(0x9c551c, 0.55));
+        addCyl(vase, 0.14, 0.22, 0.56, 18, -1.35, 0.4, -1.78, std(0x7a4220, 0.6));
         g.add(vase);
         popTargets.push(vase);
 
         const cab = new THREE.Group();
-        addBox(cab, 0.58, 0.72, 1.55, -2.32, 0.48, 0.95, std(0x5e3418, 0.7));
-        addCyl(cab, 0.08, 0.12, 0.26, 16, -2.32, 0.97, 0.95, std(0xd4984a, 0.35, 0.4));
-        addCyl(cab, 0.16, 0.24, 0.26, 16, -2.32, 1.22, 0.95, std(0xffe7b3, 0.55, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.42 }));
+        addRound(cab, 0.58, 0.72, 1.55, 0.04, -2.32, 0.48, 0.95, std(0x5e3418, 0.68));
+        addCyl(cab, 0.08, 0.12, 0.26, 18, -2.32, 0.97, 0.95, mats.brass);
+        addCyl(cab, 0.16, 0.24, 0.26, 18, -2.32, 1.22, 0.95, std(0xffe7b3, 0.55, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.45 }));
         g.add(cab);
         popTargets.push(cab);
 
@@ -1231,7 +1360,86 @@
     scene.add(pourStream);
 
     // =========================================================================
-    // 5. STATE & ANIMATION LOGIC
+    // 5. FITUR UPLOAD FOTO RUMAH/RUANGAN & CLICK-TO-PAINT (Flood Fill Multiply)
+    // =========================================================================
+    const photoModeWrap = document.getElementById('photoModeWrap');
+    const photoCanvas = document.getElementById('photoCanvas');
+    const photoCtx = photoCanvas.getContext('2d', { willReadFrequently: true });
+    const photoEmpty = document.getElementById('photoEmpty');
+    const photoUploadInput = document.getElementById('photoUploadInput');
+    let originalPhotoData = null;
+
+    photoUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1000;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          photoCanvas.width = Math.round(img.width * scale);
+          photoCanvas.height = Math.round(img.height * scale);
+          photoCtx.drawImage(img, 0, 0, photoCanvas.width, photoCanvas.height);
+          originalPhotoData = photoCtx.getImageData(0, 0, photoCanvas.width, photoCanvas.height);
+          photoEmpty.classList.add('hidden');
+          photoCanvas.classList.remove('hidden');
+          renderPartSelector();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const n = parseInt(clean, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    photoCanvas.addEventListener('click', (e) => {
+      if (!originalPhotoData) return;
+      const rect = photoCanvas.getBoundingClientRect();
+      const x = Math.floor(((e.clientX - rect.left) / rect.width) * photoCanvas.width);
+      const y = Math.floor(((e.clientY - rect.top) / rect.height) * photoCanvas.height);
+
+      const w = photoCanvas.width;
+      const h = photoCanvas.height;
+      const src = originalPhotoData.data;
+      const imgData = photoCtx.getImageData(0, 0, w, h);
+      const dst = imgData.data;
+
+      const idx0 = (y * w + x) * 4;
+      const tr = src[idx0], tg = src[idx0 + 1], tb = src[idx0 + 2];
+      const paint = hexToRgb(activeSwatch.hex);
+      const tol = 38; // Toleransi kemiripan warna area dinding
+
+      const visited = new Uint8Array(w * h);
+      const stack = [[x, y]];
+      while (stack.length) {
+        const [cx, cy] = stack.pop();
+        if (cx < 0 || cy < 0 || cx >= w || cy >= h) continue;
+        const p = cy * w + cx;
+        if (visited[p]) continue;
+        const i = p * 4;
+        const dr = src[i] - tr, dg = src[i + 1] - tg, db = src[i + 2] - tb;
+        if (Math.sqrt(dr * dr + dg * dg + db * db) > tol) continue;
+
+        visited[p] = 1;
+        // Blend multiply agar tekstur & bayangan asli tembok tetap terlihat realistis
+        const shade = (src[i] * 0.299 + src[i + 1] * 0.587 + src[i + 2] * 0.114) / 235;
+        const blend = 0.72;
+        dst[i]     = Math.min(255, Math.round(src[i]     * (1 - blend) + (paint.r * shade) * blend));
+        dst[i + 1] = Math.min(255, Math.round(src[i + 1] * (1 - blend) + (paint.g * shade) * blend));
+        dst[i + 2] = Math.min(255, Math.round(src[i + 2] * (1 - blend) + (paint.b * shade) * blend));
+
+        stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+      }
+      photoCtx.putImageData(imgData, 0, 0);
+    });
+
+    // =========================================================================
+    // 6. STATE, RAYCAST CLICK-TO-SELECT & ANIMATION LOGIC
     // =========================================================================
     let currentSceneId = 'eksterior';
     let currentPaletteKey = 'all';
@@ -1243,6 +1451,34 @@
 
     let isTransforming = false;
     let transformProgress = 0;
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0) {
+        const pickedPart = hits[0].object.userData.partId;
+        if (pickedPart && SCENES[currentSceneId].parts.some(p => p.id === pickedPart)) {
+          activePartId = pickedPart;
+          flashPart(pickedPart);
+          renderPartSelector();
+          updateActiveInfo();
+        }
+      }
+    });
 
     function applyColorsToMaterials() {
       Object.keys(currentColors).forEach(k => {
@@ -1256,20 +1492,27 @@
       activePartId = cfg.parts[0].id;
       currentColors = { ...cfg.defaults };
 
-      while (activeRoot.children.length) activeRoot.remove(activeRoot.children[0]);
-
-      const model = sceneId === 'eksterior' ? buildExteriorScene() : buildInteriorScene(sceneId);
-      activeRoot.add(model);
-      applyColorsToMaterials();
-
       document.body.style.background = `radial-gradient(circle at 50% 25%, ${cfg.bg[0]}, ${cfg.bg[1]})`;
       document.getElementById('stageBadge').textContent = cfg.badge;
       document.getElementById('stageTitle').textContent = cfg.title;
 
-      popTargets.forEach((obj, i) => {
-        obj.userData.popStart = performance.now() + i * 70;
-        obj.scale.setScalar(0.01);
-      });
+      if (sceneId === 'upload') {
+        photoModeWrap.classList.remove('hidden');
+        document.getElementById('stageHint').textContent = 'Upload foto rumah/ruangan • Klik dinding untuk mengecat dengan warna aktif';
+      } else {
+        photoModeWrap.classList.add('hidden');
+        document.getElementById('stageHint').textContent = 'Seret untuk memutar 3D • Klik bagian rumah untuk mengganti warna';
+
+        while (activeRoot.children.length) activeRoot.remove(activeRoot.children[0]);
+        const model = sceneId === 'eksterior' ? buildExteriorScene() : buildInteriorScene(sceneId);
+        activeRoot.add(model);
+        applyColorsToMaterials();
+
+        popTargets.forEach((obj, i) => {
+          obj.userData.popStart = performance.now() + i * 70;
+          obj.scale.setScalar(0.01);
+        });
+      }
 
       renderSceneTabs();
       renderPartSelector();
@@ -1277,6 +1520,7 @@
     }
 
     function startTransformAnimation() {
+      if (currentSceneId === 'upload') return;
       isTransforming = true;
       transformProgress = 0;
       pourCan.visible = true;
@@ -1289,7 +1533,7 @@
     }
 
     // =========================================================================
-    // 6. UI RENDERERS
+    // 7. UI RENDERERS
     // =========================================================================
     function renderSceneTabs() {
       const el = document.getElementById('sceneTabs');
@@ -1304,8 +1548,22 @@
     }
 
     function renderPartSelector() {
-      const cfg = SCENES[currentSceneId];
       const el = document.getElementById('partSelector');
+      if (currentSceneId === 'upload') {
+        el.innerHTML = `
+          <button onclick="document.getElementById('photoUploadInput').click()"
+            class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-900 border border-white">
+            📁 Ganti Foto
+          </button>
+          <button onclick="window._resetPhoto()"
+            class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/20">
+            ↺ Reset Cat
+          </button>
+        `;
+        return;
+      }
+
+      const cfg = SCENES[currentSceneId];
       el.innerHTML = cfg.parts.map(p => `
         <button onclick="window._selectPart('${p.id}')"
           class="px-3 py-1 rounded-full text-[11px] font-semibold transition border flex items-center gap-1.5 ${
@@ -1396,14 +1654,19 @@
       const cfg = SCENES[currentSceneId];
       const partObj = cfg.parts.find(p => p.id === activePartId) || cfg.parts[0];
       document.getElementById('activePartName').textContent = partObj.label;
-      document.getElementById('activeColorBox').style.background = currentColors[activePartId];
+      document.getElementById('activeColorBox').style.background = currentSceneId === 'upload' ? activeSwatch.hex : currentColors[activePartId];
       document.getElementById('activeSwatchName').textContent = activeSwatch.name;
       document.getElementById('activeSwatchCode').textContent = activeSwatch.code;
     }
 
     // Window bindings
     window._selectScene = (id) => loadScene(id);
-    window._selectPart = (id) => { activePartId = id; renderPartSelector(); updateActiveInfo(); };
+    window._selectPart = (id) => {
+      activePartId = id;
+      flashPart(id);
+      renderPartSelector();
+      updateActiveInfo();
+    };
     window._selectPalette = (k) => {
       currentPaletteKey = k;
       visibleLimit = 60;
@@ -1414,10 +1677,16 @@
       visibleLimit += 60;
       renderSwatches();
     };
+    window._resetPhoto = () => {
+      if (originalPhotoData) photoCtx.putImageData(originalPhotoData, 0, 0);
+    };
     window._applyColor = (hex, name, code) => {
-      currentColors[activePartId] = hex;
       activeSwatch = { hex, name, code };
-      if (mats[activePartId]) mats[activePartId].color.set(hex);
+      if (currentSceneId !== 'upload') {
+        currentColors[activePartId] = hex;
+        if (mats[activePartId]) mats[activePartId].color.set(hex);
+        flashPart(activePartId);
+      }
       renderPartSelector();
       renderSwatches();
       updateActiveInfo();
@@ -1442,16 +1711,28 @@
     document.getElementById('btnTransform').addEventListener('click', startTransformAnimation);
     document.getElementById('btnResetCam').addEventListener('click', () => {
       camera.position.copy(defaultCamPos);
-      controls.target.set(0, 1.3, 0);
+      controls.target.set(0, 1.35, 0);
     });
     document.getElementById('btnScreenshot').addEventListener('click', () => {
-      renderer.render(scene, camera);
       const a = document.createElement('a');
-      a.download = `fer-tech-simulator-3d-${currentSceneId}.png`;
-      a.href = canvas.toDataURL('image/png');
+      if (currentSceneId === 'upload' && originalPhotoData) {
+        a.download = `fer-tech-simulator-foto.png`;
+        a.href = photoCanvas.toDataURL('image/png');
+      } else {
+        renderer.render(scene, camera);
+        a.download = `fer-tech-simulator-3d-${currentSceneId}.png`;
+        a.href = canvas.toDataURL('image/png');
+      }
       a.click();
     });
     document.getElementById('btnRandom').addEventListener('click', () => {
+      if (currentSceneId === 'upload') {
+        const rand = ALL_COLORS[Math.floor(Math.random() * ALL_COLORS.length)];
+        activeSwatch = rand;
+        renderSwatches();
+        updateActiveInfo();
+        return;
+      }
       SCENES[currentSceneId].parts.forEach(p => {
         const rand = ALL_COLORS[Math.floor(Math.random() * ALL_COLORS.length)];
         currentColors[p.id] = rand.hex;
@@ -1463,7 +1744,6 @@
       updateActiveInfo();
     });
 
-    // Resize handler
     function resize() {
       const parent = canvas.parentElement;
       const w = parent.clientWidth;
@@ -1474,7 +1754,6 @@
     }
     window.addEventListener('resize', resize);
 
-    // Animation loop
     const clock = new THREE.Clock();
     const grayColor = new THREE.Color(0x888c8f);
     const tmpColor = new THREE.Color();
@@ -1483,6 +1762,18 @@
       requestAnimationFrame(animate);
       const dt = clock.getDelta();
       const now = performance.now();
+
+      Object.keys(mats).forEach(k => {
+        if (mats[k].emissive) {
+          if (k === highlightPartId && now < highlightEnd) {
+            const left = (highlightEnd - now) / 360;
+            mats[k].emissive.setHex(0xffffff);
+            mats[k].emissiveIntensity = left * 0.28;
+          } else if (k !== 'warmLight') {
+            mats[k].emissiveIntensity = 0;
+          }
+        }
+      });
 
       popTargets.forEach(obj => {
         if (obj.userData.popStart && now >= obj.userData.popStart) {
@@ -1530,7 +1821,6 @@
       renderer.render(scene, camera);
     }
 
-    // Initialize
     loadScene('eksterior');
     renderPaletteFilter();
     renderSwatches();
